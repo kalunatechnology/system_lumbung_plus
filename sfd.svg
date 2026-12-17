@@ -1,0 +1,89 @@
+<svg viewBox="0 0 680 308" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    text { font-family: 'Google Sans Flex', var(--font-family, 'Google Sans', sans-serif); font-weight: 400; stroke: none; }
+    .t-l1 { font-size: 13px; fill: var(--text-primary, #000000); fill: light-dark(#000000, #e0e0e0); }
+    .t-l4 { font-size: 11px; fill: var(--text-tertiary, #5f6368); fill: light-dark(#5f6368, #9aa0a6); }
+    .node-ent { fill: var(--bg-card, #f2f0f0); fill: light-dark(#f2f0f0, #242528); stroke: var(--border, #727676); stroke-width: 1; }
+    .node-proc { fill: var(--bg-card, #e8e6e6); fill: light-dark(#e8e6e6, #2d2f33); stroke: var(--border, #727676); stroke-width: 1; }
+    .node-focal { fill: var(--accent-container, #dcf1ff); fill: light-dark(#dcf1ff, #192967); stroke: var(--accent, #3186ff); stroke-width: 1.25; }
+    .store-line { fill: none; stroke: var(--border, #727676); stroke-width: 1.4; }
+    .store-bg { fill: var(--bg-card, #f2f0f0); fill: light-dark(#f2f0f0, #242528); stroke: none; }
+    .edge, .caret { fill: none; stroke: var(--text-primary, #000000); stroke: light-dark(#000000, #e0e0e0); stroke-width: 1.2; stroke-linecap: round; }
+    .edge { marker-end: url(#dfd-caret); }
+  </style>
+  <defs>
+    <marker id="dfd-caret" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+      <path class="caret" d="M 3 1.5 L 7.5 5 L 3 8.5" fill="none" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  
+  <line class="edge" x1="156" y1="62" x2="232" y2="62" />
+  <text class="t-l4" x="194" y="51" text-anchor="middle">Kredensial</text>
+
+  <path class="edge" d="M 156 76 L 194 76 Q 202 76 202 84 L 202 132 Q 202 140 210 140 L 232 140" />
+  <line class="edge" x1="156" y1="158" x2="232" y2="158" />
+  <text class="t-l4" x="194" y="172" text-anchor="middle">Tugas / Verif</text>
+
+  <line class="edge" x1="234" y1="246" x2="158" y2="246" />
+  <text class="t-l4" x="196" y="235" text-anchor="middle">KPI &amp; Laporan</text>
+
+  
+  <line class="edge" x1="430" y1="62" x2="504" y2="62" />
+  <text class="t-l4" x="467" y="51" text-anchor="middle">Role / Sesi</text>
+
+  <line class="edge" x1="430" y1="146" x2="504" y2="146" />
+  <text class="t-l4" x="467" y="135" text-anchor="middle">Simpan</text>
+
+  <path class="edge" d="M 430 166 L 460 166 Q 468 166 468 174 L 468 238 Q 468 246 476 246 L 504 246" />
+  <text class="t-l4" x="486" y="218" text-anchor="start">Media</text>
+
+  <path class="edge" d="M 504 164 L 484 164 Q 478 164 478 170 L 478 214 Q 478 222 470 222 L 430 222" />
+
+  
+  <text class="t-l4" x="88" y="18" text-anchor="middle">External Entity</text>
+  <text class="t-l4" x="332" y="18" text-anchor="middle">Proses (Backend)</text>
+  <text class="t-l4" x="582" y="18" text-anchor="middle">Data Store</text>
+
+  
+  <rect class="node-ent" x="20" y="34" width="136" height="56" rx="16" />
+  <text class="t-l1" x="88" y="55" text-anchor="middle" dominant-baseline="central">Operator</text>
+  <text class="t-l4" x="88" y="73" text-anchor="middle" dominant-baseline="central">Android App</text>
+
+  <rect class="node-ent" x="20" y="126" width="136" height="56" rx="16" />
+  <text class="t-l1" x="88" y="147" text-anchor="middle" dominant-baseline="central">Koordinator</text>
+  <text class="t-l4" x="88" y="165" text-anchor="middle" dominant-baseline="central">Web + Android</text>
+
+  <rect class="node-ent" x="20" y="218" width="136" height="56" rx="16" />
+  <text class="t-l1" x="88" y="239" text-anchor="middle" dominant-baseline="central">Manajemen</text>
+  <text class="t-l4" x="88" y="257" text-anchor="middle" dominant-baseline="central">Web Dashboard</text>
+
+  
+  <rect class="node-proc" x="234" y="34" width="196" height="56" rx="28" />
+  <text class="t-l1" x="332" y="55" text-anchor="middle" dominant-baseline="central">1.0 Auth &amp; RBAC</text>
+  <text class="t-l4" x="332" y="73" text-anchor="middle" dominant-baseline="central">Validasi token &amp; unit</text>
+
+  <rect class="node-focal" x="234" y="126" width="196" height="56" rx="28" />
+  <text class="t-l1" x="332" y="147" text-anchor="middle" dominant-baseline="central">2.0 Proses Operasional</text>
+  <text class="t-l4" x="332" y="165" text-anchor="middle" dominant-baseline="central">Input, tugas &amp; verifikasi</text>
+
+  <rect class="node-proc" x="234" y="218" width="196" height="56" rx="28" />
+  <text class="t-l1" x="332" y="239" text-anchor="middle" dominant-baseline="central">3.0 Agregasi &amp; Analitik</text>
+  <text class="t-l4" x="332" y="257" text-anchor="middle" dominant-baseline="central">Rekap KPI &amp; ekspor</text>
+
+  
+  <rect class="store-bg" x="506" y="36" width="152" height="52" />
+  <path class="store-line" d="M 658 36 L 506 36 L 506 88 L 658 88" />
+  <text class="t-l1" x="582" y="55" text-anchor="middle" dominant-baseline="central">D1: Users &amp; Units</text>
+  <text class="t-l4" x="582" y="73" text-anchor="middle" dominant-baseline="central">PostgreSQL</text>
+
+  <rect class="store-bg" x="506" y="128" width="152" height="52" />
+  <path class="store-line" d="M 658 128 L 506 128 L 506 180 L 658 180" />
+  <text class="t-l1" x="582" y="147" text-anchor="middle" dominant-baseline="central">D2: Data &amp; Laporan</text>
+  <text class="t-l4" x="582" y="165" text-anchor="middle" dominant-baseline="central">PostgreSQL</text>
+
+  <rect class="store-bg" x="506" y="220" width="152" height="52" />
+  <path class="store-line" d="M 658 220 L 506 220 L 506 272 L 658 272" />
+  <text class="t-l1" x="582" y="239" text-anchor="middle" dominant-baseline="central">D3: Media Storage</text>
+  <text class="t-l4" x="582" y="257" text-anchor="middle" dominant-baseline="central">Object Storage (S3)</text>
+</svg>

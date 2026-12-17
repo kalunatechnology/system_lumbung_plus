@@ -1,0 +1,81 @@
+<svg viewBox="0 0 680 330" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    text { font-family: 'Google Sans Flex', var(--font-family, 'Google Sans', sans-serif); font-weight: 400; stroke: none; }
+    .t-l1 { font-size: 12px; fill: var(--text-primary, #000000); fill: light-dark(#000000, #e0e0e0); }
+    .t-l4 { font-size: 11px; fill: var(--text-tertiary, #5f6368); fill: light-dark(#5f6368, #9aa0a6); }
+    .lane-sep { fill: none; stroke: var(--border, #727676); stroke-width: 1; stroke-dasharray: 4 4; }
+    .task { fill: var(--bg-card, #f2f0f0); fill: light-dark(#f2f0f0, #242528); stroke: var(--border, #727676); stroke-width: 1; }
+    .task-focal { fill: var(--accent-container, #dcf1ff); fill: light-dark(#dcf1ff, #192967); stroke: var(--accent, #3186ff); stroke-width: 1.25; }
+    .evt-start { fill: var(--bg-card, #f2f0f0); fill: light-dark(#f2f0f0, #242528); stroke: var(--text-primary, #000000); stroke-width: 1.5; }
+    .evt-end { fill: var(--bg-card, #f2f0f0); fill: light-dark(#f2f0f0, #242528); stroke: var(--text-primary, #000000); stroke-width: 3; }
+    .gw { fill: var(--bg-card, #e8e6e6); fill: light-dark(#e8e6e6, #2d2f33); stroke: var(--accent, #3186ff); stroke-width: 1.25; }
+    .edge, .caret { fill: none; stroke: var(--text-primary, #000000); stroke: light-dark(#000000, #e0e0e0); stroke-width: 1.2; stroke-linecap: round; }
+    .edge { marker-end: url(#bpmn-caret); }
+  </style>
+  <defs>
+    <marker id="bpmn-caret" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+      <path class="caret" d="M 3 1.5 L 7.5 5 L 3 8.5" fill="none" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  
+  <line class="lane-sep" x1="16" y1="116" x2="664" y2="116" />
+  <line class="lane-sep" x1="16" y1="220" x2="664" y2="220" />
+
+  
+  <text class="t-l1" x="20" y="60" dominant-baseline="central">Operator</text>
+  <text class="t-l4" x="20" y="76" dominant-baseline="central">(Android)</text>
+
+  <text class="t-l1" x="20" y="160" dominant-baseline="central">Backend</text>
+  <text class="t-l4" x="20" y="176" dominant-baseline="central">(Express)</text>
+
+  <text class="t-l1" x="20" y="264" dominant-baseline="central">Koordinator</text>
+  <text class="t-l4" x="20" y="280" dominant-baseline="central">&amp; Manajemen</text>
+
+  
+  <line class="edge" x1="156" y1="68" x2="184" y2="68" />
+  <line class="edge" x1="258" y1="92" x2="258" y2="142" />
+  <line class="edge" x1="258" y1="192" x2="258" y2="246" />
+  <line class="edge" x1="330" y1="272" x2="352" y2="272" />
+
+  
+  <path class="edge" d="M 384 246 L 384 76 Q 384 68 392 68 L 444 68" />
+  <text class="t-l4" x="396" y="138" text-anchor="start">Revisi</text>
+
+  
+  <path class="edge" d="M 514 44 L 514 24 Q 514 18 508 18 L 264 18 Q 258 18 258 24 L 258 42" />
+
+  
+  <path class="edge" d="M 416 272 L 424 272 Q 430 272 430 266 L 430 174 Q 430 168 436 168 L 444 168" />
+  <text class="t-l4" x="424" y="294" text-anchor="middle">Valid</text>
+
+  <line class="edge" x1="514" y1="192" x2="514" y2="246" />
+  <line class="edge" x1="584" y1="272" x2="618" y2="272" />
+
+  
+  <circle class="evt-start" cx="144" cy="68" r="11" />
+  <rect class="task" x="186" y="44" width="144" height="48" rx="16" />
+  <text class="t-l1" x="258" y="68" text-anchor="middle" dominant-baseline="central">Input &amp; Kirim Laporan</text>
+
+  <rect class="task" x="446" y="44" width="136" height="48" rx="16" />
+  <text class="t-l1" x="514" y="68" text-anchor="middle" dominant-baseline="central">Perbaiki Laporan</text>
+
+  
+  <rect class="task-focal" x="186" y="144" width="144" height="48" rx="16" />
+  <text class="t-l1" x="258" y="168" text-anchor="middle" dominant-baseline="central">Validasi &amp; Simpan DB</text>
+
+  <rect class="task-focal" x="446" y="144" width="136" height="48" rx="16" />
+  <text class="t-l1" x="514" y="168" text-anchor="middle" dominant-baseline="central">Agregasi Dashboard</text>
+
+  
+  <rect class="task" x="186" y="248" width="144" height="48" rx="16" />
+  <text class="t-l1" x="258" y="272" text-anchor="middle" dominant-baseline="central">Verifikasi Laporan</text>
+
+  <polygon class="gw" points="384,246 416,272 384,298 352,272" />
+  <text class="t-l1" x="384" y="272" text-anchor="middle" dominant-baseline="central">Valid?</text>
+
+  <rect class="task" x="446" y="248" width="136" height="48" rx="16" />
+  <text class="t-l1" x="514" y="272" text-anchor="middle" dominant-baseline="central">Pantau &amp; Ekspor</text>
+
+  <circle class="evt-end" cx="632" cy="272" r="11" />
+</svg>

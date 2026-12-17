@@ -1,0 +1,76 @@
+<svg viewBox="0 0 680 374" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    text { font-family: 'Google Sans Flex', var(--font-family, 'Google Sans', sans-serif); font-weight: 400; stroke: none; }
+    .t-l1 { font-size: 13px; fill: var(--text-primary, #000000); fill: light-dark(#000000, #e0e0e0); }
+    .t-l2 { font-family: 'Google Sans Code', ui-monospace, monospace; font-size: 11px; font-style: italic; fill: var(--text-tertiary, #5f6368); fill: light-dark(#5f6368, #9aa0a6); }
+    .t-l4 { font-size: 11px; fill: var(--text-tertiary, #5f6368); fill: light-dark(#5f6368, #9aa0a6); }
+    .person { fill: var(--bg-card, #f2f0f0); fill: light-dark(#f2f0f0, #242528); stroke: var(--border, #727676); stroke-width: 1; }
+    .container { fill: var(--bg-card, #e8e6e6); fill: light-dark(#e8e6e6, #2d2f33); stroke: var(--border, #727676); stroke-width: 1; }
+    .focal { fill: var(--accent-container, #dcf1ff); fill: light-dark(#dcf1ff, #192967); stroke: var(--accent, #3186ff); stroke-width: 1.25; }
+    .edge, .caret { fill: none; stroke: var(--text-primary, #000000); stroke: light-dark(#000000, #e0e0e0); stroke-width: 1.2; stroke-linecap: round; }
+    .edge { marker-end: url(#c4m-caret); }
+  </style>
+  <defs>
+    <marker id="c4m-caret" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+      <path class="caret" d="M 3 1.5 L 7.5 5 L 3 8.5" fill="none" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  
+  <line class="edge" x1="118" y1="68" x2="118" y2="108" />
+  <line class="edge" x1="340" y1="68" x2="340" y2="108" />
+  <line class="edge" x1="562" y1="68" x2="562" y2="108" />
+
+  
+  <path class="edge" d="M 118 166 L 118 184 Q 118 190 126 190 L 240 190 Q 248 190 248 196 L 248 210" />
+  <line class="edge" x1="340" y1="166" x2="340" y2="210" />
+  <path class="edge" d="M 562 166 L 562 184 Q 562 190 554 190 L 440 190 Q 432 190 432 196 L 432 210" />
+  <text class="t-l2" x="456" y="182" text-anchor="start">HTTPS + JWT (org_id)</text>
+
+  
+  <path class="edge" d="M 270 270 L 270 284 Q 270 290 262 290 L 198 290 Q 190 290 190 296 L 190 308" />
+  <text class="t-l2" x="180" y="290" text-anchor="end">SQL + RLS</text>
+
+  <path class="edge" d="M 410 270 L 410 284 Q 410 290 418 290 L 482 290 Q 490 290 490 296 L 490 308" />
+  <text class="t-l2" x="500" y="290" text-anchor="start">Signed URL</text>
+
+  
+  <rect class="focal" x="20" y="18" width="196" height="50" rx="25" />
+  <text class="t-l1" x="118" y="37" text-anchor="middle" dominant-baseline="central">Platform Owner</text>
+  <text class="t-l4" x="118" y="53" text-anchor="middle" dominant-baseline="central">Kelola Tenant / Org</text>
+
+  <rect class="person" x="242" y="18" width="196" height="50" rx="25" />
+  <text class="t-l1" x="340" y="37" text-anchor="middle" dominant-baseline="central">User Web (Tenant)</text>
+  <text class="t-l4" x="340" y="53" text-anchor="middle" dominant-baseline="central">Admin, Manajemen, Koord.</text>
+
+  <rect class="person" x="464" y="18" width="196" height="50" rx="25" />
+  <text class="t-l1" x="562" y="37" text-anchor="middle" dominant-baseline="central">User Android (Tenant)</text>
+  <text class="t-l4" x="562" y="53" text-anchor="middle" dominant-baseline="central">Operator &amp; Koordinator</text>
+
+  
+  <rect class="container" x="20" y="110" width="196" height="56" rx="16" />
+  <text class="t-l1" x="118" y="130" text-anchor="middle" dominant-baseline="central">Platform Panel</text>
+  <text class="t-l2" x="118" y="148" text-anchor="middle" dominant-baseline="central">[Next.js · /platform/*]</text>
+
+  <rect class="container" x="242" y="110" width="196" height="56" rx="16" />
+  <text class="t-l1" x="340" y="130" text-anchor="middle" dominant-baseline="central">Web Dashboard</text>
+  <text class="t-l2" x="340" y="148" text-anchor="middle" dominant-baseline="central">[Next.js · Tenant Scoped]</text>
+
+  <rect class="container" x="464" y="110" width="196" height="56" rx="16" />
+  <text class="t-l1" x="562" y="130" text-anchor="middle" dominant-baseline="central">Android App</text>
+  <text class="t-l2" x="562" y="148" text-anchor="middle" dominant-baseline="central">[Mobile · Tenant Scoped]</text>
+
+  
+  <rect class="focal" x="160" y="212" width="360" height="58" rx="16" />
+  <text class="t-l1" x="340" y="233" text-anchor="middle" dominant-baseline="central">Express API + Tenant Isolation</text>
+  <text class="t-l2" x="340" y="251" text-anchor="middle" dominant-baseline="central">[Auth · RBAC · JWT organization_id Middleware]</text>
+
+  
+  <rect class="container" x="70" y="310" width="240" height="48" rx="16" />
+  <text class="t-l1" x="190" y="327" text-anchor="middle" dominant-baseline="central">PostgreSQL + RLS</text>
+  <text class="t-l2" x="190" y="344" text-anchor="middle" dominant-baseline="central">[Isolasi Baris per organization_id]</text>
+
+  <rect class="container" x="370" y="310" width="240" height="48" rx="16" />
+  <text class="t-l1" x="490" y="327" text-anchor="middle" dominant-baseline="central">Object Storage (S3)</text>
+  <text class="t-l2" x="490" y="344" text-anchor="middle" dominant-baseline="central">[Folder /{organization_id}/media/*]</text>
+</svg>
