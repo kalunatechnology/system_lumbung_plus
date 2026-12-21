@@ -1,6 +1,15 @@
 const prisma = require('../../config/prisma');
+const { buildScopeFilter } = require('../../utils/accessControl');
 
-async function getDashboardSummary(organizationId) {
+async function getDashboardSummary(organizationId, user) {
+  const unitFilter =
+    user.effectiveScopeLevel === 'UNIT_TREE' || user.effectiveScopeLevel === 'UNIT'
+      ? { unitId: { in: user.allowedUnitIds || [] } }
+      : {};
+
+  const taskScope = buildScopeFilter(user, { ownerField: 'assigneeId', unitField: 'unitId' });
+  const reportScope = buildScopeFilter(user, { ownerField: 'userId', unitField: 'unitId' });
+
   const [
     totalUsers,
     totalUnits,
@@ -10,20 +19,27 @@ async function getDashboardSummary(organizationId) {
     resourcesSummary,
   ] = await Promise.all([
     prisma.user.count({ where: { organizationId, isActive: true } }),
-    prisma.orgUnit.count({ where: { organizationId } }),
-    prisma.event.count({ where: { organizationId } }),
+    prisma.orgUnit.count({
+      where: {
+        organizationId,
+        ...(user.effectiveScopeLevel === 'UNIT_TREE' || user.effectiveScopeLevel === 'UNIT'
+          ? { id: { in: user.allowedUnitIds || [] } }
+          : {}),
+      },
+    }),
+    prisma.event.count({ where: { organizationId, ...unitFilter } }),
     prisma.task.groupBy({
       by: ['status'],
-      where: { organizationId },
+      where: { organizationId, ...taskScope },
       _count: { _all: true },
     }),
     prisma.fieldReport.groupBy({
       by: ['status'],
-      where: { organizationId },
+      where: { organizationId, ...reportScope },
       _count: { _all: true },
     }),
     prisma.resource.aggregate({
-      where: { organizationId },
+      where: { organizationId, ...unitFilter },
       _count: { _all: true },
       _sum: { stockQty: true },
     }),
@@ -42,9 +58,11 @@ async function getDashboardSummary(organizationId) {
   };
 }
 
-async function exportReports(organizationId, { status, from, to } = {}) {
+async function exportReports(organizationId, user, { status, from, to } = {}) {
+  const reportScope = buildScopeFilter(user, { ownerField: 'userId', unitField: 'unitId' });
   const where = {
     organizationId,
+    ...reportScope,
     ...(status ? { status } : {}),
     ...(from || to
       ? {
@@ -56,7 +74,7 @@ async function exportReports(organizationId, { status, from, to } = {}) {
       : {}),
   };
 
-  return prisma.fieldReport.findMany({
+  const rows = await prisma.fieldReport.findMany({
     where,
     orderBy: { createdAt: 'desc' },
     include: {
@@ -66,23 +84,35 @@ async function exportReports(organizationId, { status, from, to } = {}) {
       event: { select: { title: true, startAt: true } },
     },
   });
+
+  if (user.allowPii) {
+    return rows;
+  }
+
+  return rows.map((r) => ({
+    ...r,
+    author: r.author ? { fullName: r.author.fullName, email: '[TERMASKING]' } : null,
+    verifier: r.verifier ? { fullName: r.verifier.fullName, email: '[TERMASKING]' } : null,
+  }));
 }
 
-function toCsv(rows) {
+function toCsv(rows, allowPii = false) {
   const headers = ['id', 'status', 'unit', 'author', 'event', 'summary', 'verifier', 'verifiedAt', 'createdAt'];
   const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
 
   const lines = [headers.join(',')];
   for (const r of rows) {
+    const authorLabel = allowPii ? r.author?.email || r.author?.fullName : r.author?.fullName;
+    const verifierLabel = allowPii ? r.verifier?.email || r.verifier?.fullName : r.verifier?.fullName;
     lines.push(
       [
         r.id,
         r.status,
         r.unit?.name || '',
-        r.author?.fullName || '',
+        authorLabel || '',
         r.event?.title || '',
         r.summary,
-        r.verifier?.fullName || '',
+        verifierLabel || '',
         r.verifiedAt ? r.verifiedAt.toISOString() : '',
         r.createdAt.toISOString(),
       ]

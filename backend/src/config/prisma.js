@@ -5,6 +5,9 @@ const TENANT_MODELS = new Set([
   'Role',
   'OrgUnit',
   'User',
+  'UserRole',
+  'UserUnitScope',
+  'OrganizationSubscription',
   'DataRecord',
   'Event',
   'Task',
@@ -21,15 +24,20 @@ const basePrisma = new PrismaClient({
 
 /**
  * Prisma Client Extension untuk isolasi multi-tenant otomatis (pengganti RLS di MySQL).
- * Setiap query pada model tenant otomatis terkunci ke organizationId dari request context.
+ * Saat platform staff melakukan impersonation, query tetap terkunci ke organizationId target.
  */
 const prisma = basePrisma.$extends({
   query: {
     $allModels: {
       async $allOperations({ model, operation, args, query }) {
         const ctx = getTenantContext();
+        const isUnscopedPlatform =
+          ctx?.platformRole &&
+          ctx.platformRole !== 'NONE' &&
+          !ctx.impersonationSessionId &&
+          !ctx.impersonatorId;
 
-        if (!TENANT_MODELS.has(model) || !ctx || ctx.isPlatformOwner || !ctx.organizationId) {
+        if (!TENANT_MODELS.has(model) || !ctx || isUnscopedPlatform || !ctx.organizationId) {
           return query(args);
         }
 
@@ -61,7 +69,6 @@ const prisma = basePrisma.$extends({
 
         const result = await query(args);
 
-        // Post-check untuk operasi berbasis unique key (findUnique, update, delete)
         if (
           (operation === 'findUnique' || operation === 'findUniqueOrThrow') &&
           result &&

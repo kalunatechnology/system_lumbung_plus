@@ -23,8 +23,10 @@ app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Static media uploads (terisolasi per folder /{organization_id}/)
-app.use('/uploads', express.static(path.join(process.cwd(), env.uploadDir)));
+// Static media uploads hanya aktif di development (production wajib S3 private + Signed URL)
+if (env.nodeEnv !== 'production' && env.storageDriver === 'local') {
+  app.use('/uploads', express.static(path.join(process.cwd(), env.uploadDir)));
+}
 
 app.get('/health', (req, res) => {
   res.json({ success: true, service: 'lumbung-plus-backend', status: 'UP' });

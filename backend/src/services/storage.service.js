@@ -63,8 +63,8 @@ async function createPresignedUpload({ organizationId, filename, mimeType }) {
 
 async function createPresignedDownload({ organizationId, key }) {
   const expectedPrefix = `${organizationId}/media/`;
-  if (!key || !key.startsWith(expectedPrefix)) {
-    throw new AppError('Akses media ditolak: key tidak sesuai organisasi Anda', 403);
+  if (!key || key.includes('..') || key.includes('\\') || !key.startsWith(expectedPrefix)) {
+    throw new AppError('Akses media ditolak: key tidak valid atau tidak sesuai organisasi Anda', 403);
   }
 
   if (env.storageDriver !== 's3') {

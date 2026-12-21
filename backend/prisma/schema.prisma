@@ -13,6 +13,34 @@ enum OrganizationStatus {
   TRIAL
 }
 
+enum PlatformRole {
+  NONE
+  PLATFORM_OWNER
+  PLATFORM_SUPPORT
+  BILLING_ADMIN
+}
+
+enum ScopeLevel {
+  ORG
+  UNIT_TREE
+  UNIT
+  OWN
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum DataRecordCategory {
+  BUDGET
+  RESIDENT
+  GENERAL
+}
+
 enum TaskStatus {
   TODO
   IN_PROGRESS
@@ -26,6 +54,24 @@ enum ReportStatus {
   VALIDATED
 }
 
+model SubscriptionPlan {
+  id           String   @id @default(uuid()) @db.Char(36)
+  code         String   @unique @db.VarChar(64)
+  name         String   @db.VarChar(191)
+  maxUsers     Int      @map("max_users")
+  maxUnits     Int      @map("max_units")
+  maxStorageGb Int      @map("max_storage_gb")
+  monthlyPrice Int      @default(0) @map("monthly_price")
+  features     Json?
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  subscriptions OrganizationSubscription[]
+
+  @@map("subscription_plans")
+}
+
 model Organization {
   id        String             @id @default(uuid()) @db.Char(36)
   code      String             @unique @db.VarChar(64)
@@ -34,9 +80,13 @@ model Organization {
   createdAt DateTime           @default(now()) @map("created_at")
   updatedAt DateTime           @updatedAt @map("updated_at")
 
+  subscription   OrganizationSubscription?
+  impersonations ImpersonationSession[]
   roles          Role[]
   orgUnits       OrgUnit[]
   users          User[]
+  userRoles      UserRole[]
+  userUnitScopes UserUnitScope[]
   dataRecords    DataRecord[]
   events         Event[]
   tasks          Task[]
@@ -49,17 +99,43 @@ model Organization {
   @@map("organizations")
 }
 
-model Role {
-  id             String   @id @default(uuid()) @db.Char(36)
-  organizationId String   @map("organization_id") @db.Char(36)
-  code           String   @db.VarChar(64)
-  name           String   @db.VarChar(191)
-  permissions    Json
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+model OrganizationSubscription {
+  id               String             @id @default(uuid()) @db.Char(36)
+  organizationId   String             @unique @map("organization_id") @db.Char(36)
+  planId           String             @map("plan_id") @db.Char(36)
+  status           SubscriptionStatus @default(TRIAL)
+  customMaxUsers   Int?               @map("custom_max_users")
+  customMaxUnits   Int?               @map("custom_max_units")
+  customMaxStorage Int?               @map("custom_max_storage_gb")
+  usedStorageMb    Int                @default(0) @map("used_storage_mb")
+  startsAt         DateTime           @default(now()) @map("starts_at")
+  endsAt           DateTime?          @map("ends_at")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  users        User[]
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  plan         SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([planId])
+  @@map("organization_subscriptions")
+}
+
+model Role {
+  id             String     @id @default(uuid()) @db.Char(36)
+  organizationId String     @map("organization_id") @db.Char(36)
+  code           String     @db.VarChar(64)
+  name           String     @db.VarChar(191)
+  scopeLevel     ScopeLevel @default(UNIT) @map("scope_level")
+  isSystem       Boolean    @default(false) @map("is_system")
+  isExternal     Boolean    @default(false) @map("is_external")
+  allowPii       Boolean    @default(false) @map("allow_pii")
+  permissions    Json
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userRoles      UserRole[]
+  userUnitScopes UserUnitScope[]
 
   @@unique([organizationId, code])
   @@index([organizationId])
@@ -73,6 +149,8 @@ model OrgUnit {
   code           String   @db.VarChar(64)
   name           String   @db.VarChar(191)
   unitType       String   @map("unit_type") @db.VarChar(64)
+  path           String   @db.VarChar(512)
+  depth          Int      @default(0)
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
 
@@ -80,7 +158,7 @@ model OrgUnit {
   parent       OrgUnit?     @relation("OrgUnitHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
   children     OrgUnit[]    @relation("OrgUnitHierarchy")
 
-  users          User[]
+  userUnitScopes UserUnitScope[]
   dataRecords    DataRecord[]
   events         Event[]
   tasks          Task[]
@@ -89,52 +167,114 @@ model OrgUnit {
   communications Communication[]
 
   @@unique([organizationId, code])
-  @@index([organizationId])
+  @@index([organizationId, path(length: 191)])
   @@index([parentId])
   @@map("org_units")
 }
 
 model User {
-  id              String   @id @default(uuid()) @db.Char(36)
-  organizationId  String?  @map("organization_id") @db.Char(36)
-  roleId          String?  @map("role_id") @db.Char(36)
-  unitId          String?  @map("unit_id") @db.Char(36)
-  email           String   @unique @db.VarChar(191)
-  passwordHash    String   @map("password_hash") @db.VarChar(255)
-  fullName        String   @map("full_name") @db.VarChar(191)
-  isPlatformOwner Boolean  @default(false) @map("is_platform_owner")
-  isActive        Boolean  @default(true) @map("is_active")
-  createdAt       DateTime @default(now()) @map("created_at")
-  updatedAt       DateTime @updatedAt @map("updated_at")
+  id             String       @id @default(uuid()) @db.Char(36)
+  organizationId String?      @map("organization_id") @db.Char(36)
+  email          String       @unique @db.VarChar(191)
+  passwordHash   String       @map("password_hash") @db.VarChar(255)
+  fullName       String       @map("full_name") @db.VarChar(191)
+  platformRole   PlatformRole @default(NONE) @map("platform_role")
+  isActive       Boolean      @default(true) @map("is_active")
+  expiresAt      DateTime?    @map("expires_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
 
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  role         Role?         @relation(fields: [roleId], references: [id], onDelete: SetNull)
-  unit         OrgUnit?      @relation(fields: [unitId], references: [id], onDelete: SetNull)
 
-  createdDataRecords DataRecord[]    @relation("DataRecordCreator")
-  picEvents          Event[]         @relation("EventPic")
-  assignedTasks      Task[]          @relation("TaskAssignee")
-  recordedUsages     ResourceUsage[] @relation("ResourceUsageRecorder")
-  fieldReports       FieldReport[]   @relation("FieldReportAuthor")
-  verifiedReports    FieldReport[]   @relation("FieldReportVerifier")
-  sentCommunications Communication[] @relation("CommunicationSender")
-  auditLogs          AuditLog[]      @relation("AuditActor")
+  userRoles               UserRole[]
+  userUnitScopes          UserUnitScope[]
+  impersonationsStarted   ImpersonationSession[] @relation("ImpersonatorUser")
+  impersonationsTargeted  ImpersonationSession[] @relation("ImpersonatedTargetUser")
+  createdDataRecords      DataRecord[]           @relation("DataRecordCreator")
+  picEvents               Event[]                @relation("EventPic")
+  assignedTasks           Task[]                 @relation("TaskAssignee")
+  recordedUsages          ResourceUsage[]        @relation("ResourceUsageRecorder")
+  fieldReports            FieldReport[]          @relation("FieldReportAuthor")
+  verifiedReports         FieldReport[]          @relation("FieldReportVerifier")
+  sentCommunications      Communication[]        @relation("CommunicationSender")
+  auditLogs               AuditLog[]             @relation("AuditActor")
+  impersonatedAuditLogs   AuditLog[]             @relation("AuditImpersonator")
 
   @@index([organizationId])
-  @@index([roleId])
-  @@index([unitId])
+  @@index([platformRole])
   @@map("users")
 }
 
+model UserRole {
+  id             String      @id @default(uuid()) @db.Char(36)
+  organizationId String      @map("organization_id") @db.Char(36)
+  userId         String      @map("user_id") @db.Char(36)
+  roleId         String      @map("role_id") @db.Char(36)
+  scopeOverride  ScopeLevel? @map("scope_override")
+  isPrimary      Boolean     @default(false) @map("is_primary")
+  expiresAt      DateTime?   @map("expires_at")
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role         Role         @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@index([organizationId, userId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model UserUnitScope {
+  id              String   @id @default(uuid()) @db.Char(36)
+  organizationId  String   @map("organization_id") @db.Char(36)
+  userId          String   @map("user_id") @db.Char(36)
+  unitId          String   @map("unit_id") @db.Char(36)
+  roleId          String?  @map("role_id") @db.Char(36)
+  includeChildren Boolean  @default(true) @map("include_children")
+  isPrimary       Boolean  @default(false) @map("is_primary")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit         OrgUnit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  role         Role?        @relation(fields: [roleId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, unitId, roleId])
+  @@index([organizationId, userId])
+  @@index([unitId])
+  @@map("user_unit_scopes")
+}
+
+model ImpersonationSession {
+  id             String    @id @default(uuid()) @db.Char(36)
+  platformUserId String    @map("platform_user_id") @db.Char(36)
+  targetUserId   String    @map("target_user_id") @db.Char(36)
+  targetOrgId    String    @map("target_org_id") @db.Char(36)
+  reason         String    @db.VarChar(255)
+  expiresAt      DateTime  @map("expires_at")
+  endedAt        DateTime? @map("ended_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  platformUser User         @relation("ImpersonatorUser", fields: [platformUserId], references: [id], onDelete: Cascade)
+  targetUser   User         @relation("ImpersonatedTargetUser", fields: [targetUserId], references: [id], onDelete: Cascade)
+  targetOrg    Organization @relation(fields: [targetOrgId], references: [id], onDelete: Cascade)
+
+  @@index([platformUserId])
+  @@index([targetOrgId])
+  @@map("impersonation_sessions")
+}
+
 model DataRecord {
-  id             String   @id @default(uuid()) @db.Char(36)
-  organizationId String   @map("organization_id") @db.Char(36)
-  unitId         String?  @map("unit_id") @db.Char(36)
-  createdBy      String   @map("created_by") @db.Char(36)
-  category       String   @db.VarChar(100)
+  id             String             @id @default(uuid()) @db.Char(36)
+  organizationId String             @map("organization_id") @db.Char(36)
+  unitId         String?            @map("unit_id") @db.Char(36)
+  createdBy      String             @map("created_by") @db.Char(36)
+  category       DataRecordCategory @default(GENERAL)
+  containsPii    Boolean            @default(false) @map("contains_pii")
   payload        Json
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   unit         OrgUnit?     @relation(fields: [unitId], references: [id], onDelete: SetNull)
@@ -146,17 +286,17 @@ model DataRecord {
 }
 
 model Event {
-  id             String   @id @default(uuid()) @db.Char(36)
-  organizationId String   @map("organization_id") @db.Char(36)
-  unitId         String?  @map("unit_id") @db.Char(36)
-  picUserId      String   @map("pic_user_id") @db.Char(36)
-  title          String   @db.VarChar(191)
-  location       String?  @db.VarChar(255)
-  startAt        DateTime @map("start_at")
+  id             String    @id @default(uuid()) @db.Char(36)
+  organizationId String    @map("organization_id") @db.Char(36)
+  unitId         String?   @map("unit_id") @db.Char(36)
+  picUserId      String    @map("pic_user_id") @db.Char(36)
+  title          String    @db.VarChar(191)
+  location       String?   @db.VarChar(255)
+  startAt        DateTime  @map("start_at")
   endAt          DateTime? @map("end_at")
-  description    String?  @db.Text
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  description    String?   @db.Text
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   unit         OrgUnit?     @relation(fields: [unitId], references: [id], onDelete: SetNull)
@@ -264,13 +404,13 @@ model FieldReport {
 }
 
 model Communication {
-  id           String   @id @default(uuid()) @db.Char(36)
-  organizationId String @map("organization_id") @db.Char(36)
-  senderId     String   @map("sender_id") @db.Char(36)
-  targetUnitId String?  @map("target_unit_id") @db.Char(36)
-  title        String   @db.VarChar(191)
-  message      String   @db.Text
-  createdAt    DateTime @default(now()) @map("created_at")
+  id             String   @id @default(uuid()) @db.Char(36)
+  organizationId String   @map("organization_id") @db.Char(36)
+  senderId       String   @map("sender_id") @db.Char(36)
+  targetUnitId   String?  @map("target_unit_id") @db.Char(36)
+  title          String   @db.VarChar(191)
+  message        String   @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   sender       User         @relation("CommunicationSender", fields: [senderId], references: [id], onDelete: Restrict)
@@ -285,6 +425,7 @@ model AuditLog {
   id             String   @id @default(uuid()) @db.Char(36)
   organizationId String?  @map("organization_id") @db.Char(36)
   actorId        String   @map("actor_id") @db.Char(36)
+  impersonatorId String?  @map("impersonator_id") @db.Char(36)
   action         String   @db.VarChar(100)
   entityName     String   @map("entity_name") @db.VarChar(100)
   entityId       String   @map("entity_id") @db.VarChar(64)
@@ -293,8 +434,10 @@ model AuditLog {
 
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   actor        User          @relation("AuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+  impersonator User?         @relation("AuditImpersonator", fields: [impersonatorId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, createdAt])
   @@index([entityName, entityId])
+  @@index([impersonatorId])
   @@map("audit_logs")
 }

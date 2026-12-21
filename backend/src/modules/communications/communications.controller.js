@@ -7,7 +7,7 @@ const list = asyncHandler(async (req, res) => {
 });
 
 const create = asyncHandler(async (req, res) => {
-  const data = await commService.createCommunication(req.user.organizationId, req.user.id, req.body);
+  const data = await commService.createCommunication(req.user.organizationId, req.user, req.body);
   return sendSuccess(res, data, 'Pesan koordinasi berhasil dikirim', 201);
 });
 

@@ -1,0 +1,68 @@
+<svg viewBox="0 0 700 400" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    text { font-family: 'Google Sans Flex', var(--font-family, 'Google Sans', sans-serif); font-weight: 400; stroke: none; }
+    .t-l1 { font-size: 13px; fill: light-dark(#000000, #e0e0e0); }
+    .t-l2 { font-family: 'Google Sans Code', ui-monospace, monospace; font-size: 10px; font-style: italic; fill: light-dark(#5f6368, #9aa0a6); }
+    .t-l4 { font-size: 10.5px; fill: light-dark(#5f6368, #9aa0a6); }
+    .person { fill: light-dark(#f2f0f0, #242528); stroke: #727676; stroke-width: 1; }
+    .container { fill: light-dark(#e8e6e6, #2d2f33); stroke: #727676; stroke-width: 1; }
+    .focal { fill: light-dark(#dcf1ff, #192967); stroke: #3186ff; stroke-width: 1.25; }
+    .edge { fill: none; stroke: light-dark(#000000, #e0e0e0); stroke-width: 1.2; marker-end: url(#c4m-caret); }
+  </style>
+  <defs>
+    <marker id="c4m-caret" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 3 1.5 L 7.5 5 L 3 8.5" fill="none" stroke="#3186ff" stroke-width="1.4" />
+    </marker>
+  </defs>
+
+  <line class="edge" x1="122" y1="68" x2="122" y2="108" />
+  <line class="edge" x1="350" y1="68" x2="350" y2="108" />
+  <line class="edge" x1="578" y1="68" x2="578" y2="108" />
+
+  <path class="edge" d="M 122 168 L 122 192 L 248 192 L 248 212" />
+  <line class="edge" x1="350" y1="168" x2="350" y2="212" />
+  <path class="edge" d="M 578 168 L 578 192 L 452 192 L 452 212" />
+  <text class="t-l2" x="462" y="185">HTTPS + JWT (permissions[] + Context Switch)</text>
+
+  <path class="edge" d="M 275 286 L 275 304 L 195 304 L 195 322" />
+  <text class="t-l2" x="184" y="300" text-anchor="end">Prisma $extends</text>
+  <path class="edge" d="M 425 286 L 425 304 L 505 304 L 505 322" />
+  <text class="t-l2" x="516" y="300" text-anchor="start">Signed URL + Quota</text>
+
+  <rect class="focal" x="20" y="18" width="204" height="50" rx="25" />
+  <text class="t-l1" x="122" y="37" text-anchor="middle">Platform Staff</text>
+  <text class="t-l4" x="122" y="53" text-anchor="middle">Owner · Support · Billing</text>
+
+  <rect class="person" x="248" y="18" width="204" height="50" rx="25" />
+  <text class="t-l1" x="350" y="37" text-anchor="middle">User Web (Tenant V2)</text>
+  <text class="t-l4" x="350" y="53" text-anchor="middle">11 Role · Eksternal · Multi-Unit</text>
+
+  <rect class="focal" x="476" y="18" width="204" height="50" rx="25" />
+  <text class="t-l1" x="578" y="37" text-anchor="middle">User Android (Full Parity)</text>
+  <text class="t-l4" x="578" y="53" text-anchor="middle">Semua Role · Dynamic Menu</text>
+
+  <rect class="container" x="20" y="110" width="204" height="58" rx="16" />
+  <text class="t-l1" x="122" y="131" text-anchor="middle">Platform SaaS Panel</text>
+  <text class="t-l2" x="122" y="149" text-anchor="middle">[Next.js · Plans &amp; Impersonate]</text>
+
+  <rect class="container" x="248" y="110" width="204" height="58" rx="16" />
+  <text class="t-l1" x="350" y="131" text-anchor="middle">Web Dashboard (BFF)</text>
+  <text class="t-l2" x="350" y="149" text-anchor="middle">[Next.js · httpOnly Cookie]</text>
+
+  <rect class="focal" x="476" y="110" width="204" height="58" rx="16" />
+  <text class="t-l1" x="578" y="131" text-anchor="middle">Android App (Role-Parity)</text>
+  <text class="t-l2" x="578" y="149" text-anchor="middle">[Bearer JWT · permissions[] UI]</text>
+
+  <rect class="focal" x="110" y="214" width="480" height="72" rx="16" />
+  <text class="t-l1" x="350" y="236" text-anchor="middle">Express API V2 (Single Source of Truth — Web &amp; Android)</text>
+  <text class="t-l2" x="350" y="254" text-anchor="middle">[Multi-Role · Unit-Tree Path · PII Masking · Quota Guard]</text>
+  <text class="t-l2" x="350" y="271" text-anchor="middle">[AsyncLocalStorage + Impersonation Audit]</text>
+
+  <rect class="container" x="55" y="324" width="280" height="54" rx="16" />
+  <text class="t-l1" x="195" y="344" text-anchor="middle">MySQL + Prisma Extension</text>
+  <text class="t-l2" x="195" y="362" text-anchor="middle">[Isolasi Baris Otomatis per organization_id]</text>
+
+  <rect class="container" x="365" y="324" width="280" height="54" rx="16" />
+  <text class="t-l1" x="505" y="344" text-anchor="middle">Object Storage (S3 / Local)</text>
+  <text class="t-l2" x="505" y="362" text-anchor="middle">[/{organization_id}/media/* + Quota MB]</text>
+</svg>

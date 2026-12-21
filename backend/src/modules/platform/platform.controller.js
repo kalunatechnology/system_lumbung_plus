@@ -21,6 +21,36 @@ const updateOrganization = asyncHandler(async (req, res) => {
   return sendSuccess(res, updated, 'Organisasi berhasil diperbarui');
 });
 
+const listPlans = asyncHandler(async (req, res) => {
+  const plans = await platformService.listPlans();
+  return sendSuccess(res, plans, 'Daftar paket langganan');
+});
+
+const createPlan = asyncHandler(async (req, res) => {
+  const plan = await platformService.createPlan(req.user.id, req.body);
+  return sendSuccess(res, plan, 'Paket langganan berhasil dibuat', 201);
+});
+
+const updatePlan = asyncHandler(async (req, res) => {
+  const plan = await platformService.updatePlan(req.user.id, req.params.id, req.body);
+  return sendSuccess(res, plan, 'Paket langganan berhasil diperbarui');
+});
+
+const updateSubscription = asyncHandler(async (req, res) => {
+  const sub = await platformService.updateOrganizationSubscription(req.user.id, req.params.id, req.body);
+  return sendSuccess(res, sub, 'Langganan organisasi berhasil diperbarui');
+});
+
+const startImpersonation = asyncHandler(async (req, res) => {
+  const data = await platformService.startImpersonation(req.user.id, req.body);
+  return sendSuccess(res, data, 'Sesi impersonation dimulai', 201);
+});
+
+const endImpersonation = asyncHandler(async (req, res) => {
+  const data = await platformService.endImpersonation(req.user.id, req.params.sessionId);
+  return sendSuccess(res, data, 'Sesi impersonation diakhiri');
+});
+
 const listAuditLogs = asyncHandler(async (req, res) => {
   const logs = await platformService.listGlobalAuditLogs(req.query);
   return sendSuccess(res, logs, 'Audit trail platform');
@@ -31,5 +61,11 @@ module.exports = {
   getOrganization,
   onboardOrganization,
   updateOrganization,
+  listPlans,
+  createPlan,
+  updatePlan,
+  updateSubscription,
+  startImpersonation,
+  endImpersonation,
   listAuditLogs,
 };

@@ -3,43 +3,154 @@ const bcrypt = require('bcryptjs');
 
 const prisma = new PrismaClient();
 
+const SUBSCRIPTION_PLANS = [
+  {
+    code: 'STARTER',
+    name: 'Starter Plan',
+    maxUsers: 15,
+    maxUnits: 5,
+    maxStorageGb: 2,
+    monthlyPrice: 0,
+    features: { impersonation: false, customRoles: false, exportCsv: true },
+  },
+  {
+    code: 'PRO',
+    name: 'Pro Plan',
+    maxUsers: 100,
+    maxUnits: 30,
+    maxStorageGb: 25,
+    monthlyPrice: 750000,
+    features: { impersonation: true, customRoles: true, exportCsv: true },
+  },
+  {
+    code: 'ENTERPRISE',
+    name: 'Enterprise Plan',
+    maxUsers: 1000,
+    maxUnits: 250,
+    maxStorageGb: 200,
+    monthlyPrice: 2500000,
+    features: { impersonation: true, customRoles: true, exportCsv: true, sla: true },
+  },
+];
+
 const DEFAULT_ROLES = [
   {
     code: 'SUPER_ADMIN',
     name: 'Super Admin',
+    scopeLevel: 'ORG',
+    isSystem: true,
+    isExternal: false,
+    allowPii: true,
     permissions: ['*'],
   },
   {
     code: 'ADMINISTRATOR',
     name: 'Administrator',
+    scopeLevel: 'ORG',
+    isSystem: true,
+    isExternal: false,
+    allowPii: true,
     permissions: [
+      'units:read',
       'units:manage',
+      'users:read',
       'users:manage',
+      'roles:read',
+      'data:read',
       'data:manage',
+      'budget:read',
+      'budget:manage',
+      'resident:read',
+      'resident:manage',
+      'events:read',
       'events:manage',
+      'resources:read',
       'resources:manage',
+      'reports:read',
       'dashboard:read',
     ],
+  },
+  {
+    code: 'ADMIN_WILAYAH',
+    name: 'Admin Wilayah',
+    scopeLevel: 'UNIT_TREE',
+    isSystem: true,
+    isExternal: false,
+    allowPii: true,
+    permissions: [
+      'units:read',
+      'units:manage',
+      'users:read',
+      'users:manage',
+      'events:read',
+      'events:manage',
+      'resources:read',
+      'resources:manage',
+      'resident:read',
+      'dashboard:read',
+    ],
+  },
+  {
+    code: 'BENDAHARA',
+    name: 'Bendahara',
+    scopeLevel: 'ORG',
+    isSystem: true,
+    isExternal: false,
+    allowPii: false,
+    permissions: ['budget:read', 'budget:manage', 'dashboard:read', 'analytics:read'],
+  },
+  {
+    code: 'PIC_LOGISTIK',
+    name: 'PIC Logistik',
+    scopeLevel: 'UNIT_TREE',
+    isSystem: true,
+    isExternal: false,
+    allowPii: false,
+    permissions: ['resources:read', 'resources:manage', 'events:read', 'dashboard:read'],
+  },
+  {
+    code: 'DATA_VERIFIER',
+    name: 'Verifikator Data',
+    scopeLevel: 'UNIT_TREE',
+    isSystem: true,
+    isExternal: false,
+    allowPii: true,
+    permissions: ['resident:read', 'resident:manage', 'resident:verify', 'dashboard:read'],
   },
   {
     code: 'MANAJEMEN',
     name: 'Manajemen',
+    scopeLevel: 'ORG',
+    isSystem: true,
+    isExternal: false,
+    allowPii: false,
     permissions: [
       'dashboard:read',
       'analytics:read',
       'analytics:export',
+      'budget:read',
+      'reports:read',
       'communications:read',
       'communications:create',
-      'reports:read',
     ],
   },
   {
-    code: 'KOORDINATOR',
-    name: 'Koordinator',
+    code: 'KOORDINATOR_WILAYAH',
+    name: 'Koordinator Wilayah',
+    scopeLevel: 'UNIT_TREE',
+    isSystem: true,
+    isExternal: false,
+    allowPii: true,
     permissions: [
-      'data:read',
+      'dashboard:read',
+      'units:read',
+      'users:read',
+      'resident:read',
+      'tasks:read',
       'tasks:manage',
+      'events:read',
       'events:manage',
+      'resources:read',
       'resources:manage',
       'reports:read',
       'reports:verify',
@@ -50,8 +161,13 @@ const DEFAULT_ROLES = [
   {
     code: 'OPERATOR',
     name: 'Operator',
+    scopeLevel: 'OWN',
+    isSystem: true,
+    isExternal: false,
+    allowPii: true,
     permissions: [
-      'data:read',
+      'dashboard:read',
+      'resident:read',
       'tasks:read_own',
       'tasks:update_own',
       'reports:create',
@@ -60,26 +176,132 @@ const DEFAULT_ROLES = [
       'communications:read',
     ],
   },
+  {
+    code: 'AUDITOR',
+    name: 'Auditor Eksternal',
+    scopeLevel: 'ORG',
+    isSystem: true,
+    isExternal: true,
+    allowPii: false,
+    permissions: ['dashboard:read', 'analytics:read', 'budget:read', 'reports:read', 'audit:read'],
+  },
+  {
+    code: 'DONOR',
+    name: 'Donor / Mitra',
+    scopeLevel: 'ORG',
+    isSystem: true,
+    isExternal: true,
+    allowPii: false,
+    permissions: ['dashboard:read', 'analytics:read'],
+  },
 ];
+
+async function upsertRolesForOrg(organizationId) {
+  const roleMap = {};
+  for (const r of DEFAULT_ROLES) {
+    const role = await prisma.role.upsert({
+      where: {
+        organizationId_code: { organizationId, code: r.code },
+      },
+      update: {
+        name: r.name,
+        scopeLevel: r.scopeLevel,
+        isSystem: r.isSystem,
+        isExternal: r.isExternal,
+        allowPii: r.allowPii,
+        permissions: r.permissions,
+      },
+      create: {
+        organizationId,
+        code: r.code,
+        name: r.name,
+        scopeLevel: r.scopeLevel,
+        isSystem: r.isSystem,
+        isExternal: r.isExternal,
+        allowPii: r.allowPii,
+        permissions: r.permissions,
+      },
+    });
+    roleMap[r.code] = role;
+  }
+  return roleMap;
+}
+
+async function assignUserAccess({ organizationId, userId, roleId, unitId, includeChildren = true }) {
+  await prisma.userRole.upsert({
+    where: { userId_roleId: { userId, roleId } },
+    update: { isPrimary: true },
+    create: {
+      organizationId,
+      userId,
+      roleId,
+      isPrimary: true,
+    },
+  });
+
+  if (unitId) {
+    const existingScope = await prisma.userUnitScope.findFirst({
+      where: { userId, unitId, roleId },
+    });
+    if (!existingScope) {
+      await prisma.userUnitScope.create({
+        data: {
+          organizationId,
+          userId,
+          unitId,
+          roleId,
+          includeChildren,
+          isPrimary: true,
+        },
+      });
+    }
+  }
+}
 
 async function main() {
   const passwordHash = await bcrypt.hash('Password123!', 10);
 
-  // 1. Platform Owner (Global - tanpa organizationId)
-  await prisma.user.upsert({
-    where: { email: 'owner@lumbungplus.id' },
-    update: {},
-    create: {
-      email: 'owner@lumbungplus.id',
-      passwordHash,
-      fullName: 'Platform Owner',
-      isPlatformOwner: true,
-      isActive: true,
-    },
-  });
+  // 1. Subscription Plans
+  const planMap = {};
+  for (const p of SUBSCRIPTION_PLANS) {
+    const plan = await prisma.subscriptionPlan.upsert({
+      where: { code: p.code },
+      update: {
+        name: p.name,
+        maxUsers: p.maxUsers,
+        maxUnits: p.maxUnits,
+        maxStorageGb: p.maxStorageGb,
+        monthlyPrice: p.monthlyPrice,
+        features: p.features,
+      },
+      create: p,
+    });
+    planMap[p.code] = plan;
+  }
 
-  // 2. Demo Tenant Organization
-  const org = await prisma.organization.upsert({
+  // 2. Platform Staff Users (Global - tanpa organizationId)
+  const platformUsers = [
+    { email: 'owner@lumbungplus.id', fullName: 'Platform Owner', platformRole: 'PLATFORM_OWNER' },
+    { email: 'support@lumbungplus.id', fullName: 'Platform Support', platformRole: 'PLATFORM_SUPPORT' },
+    { email: 'billing@lumbungplus.id', fullName: 'Billing Admin', platformRole: 'BILLING_ADMIN' },
+  ];
+
+  for (const pu of platformUsers) {
+    await prisma.user.upsert({
+      where: { email: pu.email },
+      update: { fullName: pu.fullName, platformRole: pu.platformRole, isActive: true },
+      create: {
+        email: pu.email,
+        passwordHash,
+        fullName: pu.fullName,
+        platformRole: pu.platformRole,
+        isActive: true,
+      },
+    });
+  }
+
+  // 3. Organisasi 1: LUMBUNG-DEMO
+  const org1 = await prisma.organization.upsert({
     where: { code: 'LUMBUNG-DEMO' },
     update: {},
     create: {
@@ -89,147 +311,168 @@ async function main() {
     },
   });
 
-  // 3. Default Roles untuk Demo Tenant
-  const roleMap = {};
-  for (const r of DEFAULT_ROLES) {
-    const role = await prisma.role.upsert({
-      where: {
-        organizationId_code: {
-          organizationId: org.id,
-          code: r.code,
-        },
-      },
-      update: { name: r.name, permissions: r.permissions },
-      create: {
-        organizationId: org.id,
-        code: r.code,
-        name: r.name,
-        permissions: r.permissions,
-      },
-    });
-    roleMap[r.code] = role;
-  }
-
-  // 4. Default Org Units
-  const centralUnit = await prisma.orgUnit.upsert({
-    where: {
-      organizationId_code: { organizationId: org.id, code: 'UNIT-PUSAT' },
-    },
-    update: {},
+  await prisma.organizationSubscription.upsert({
+    where: { organizationId: org1.id },
+    update: { planId: planMap.PRO.id, status: 'ACTIVE' },
     create: {
-      organizationId: org.id,
+      organizationId: org1.id,
+      planId: planMap.PRO.id,
+      status: 'ACTIVE',
+    },
+  });
+
+  const org1Roles = await upsertRolesForOrg(org1.id);
+
+  // Unit-Tree dengan materialized path & depth
+  const unitPusat = await prisma.orgUnit.upsert({
+    where: { organizationId_code: { organizationId: org1.id, code: 'UNIT-PUSAT' } },
+    update: { path: '/UNIT-PUSAT/', depth: 0 },
+    create: {
+      organizationId: org1.id,
       code: 'UNIT-PUSAT',
       name: 'Unit Pusat',
       unitType: 'HEADQUARTERS',
+      path: '/UNIT-PUSAT/',
+      depth: 0,
     },
   });
 
   const unitJabar = await prisma.orgUnit.upsert({
-    where: {
-      organizationId_code: { organizationId: org.id, code: 'UNIT-JABAR' },
-    },
-    update: {},
+    where: { organizationId_code: { organizationId: org1.id, code: 'UNIT-JABAR' } },
+    update: { parentId: unitPusat.id, path: '/UNIT-PUSAT/UNIT-JABAR/', depth: 1 },
     create: {
-      organizationId: org.id,
-      parentId: centralUnit.id,
+      organizationId: org1.id,
+      parentId: unitPusat.id,
       code: 'UNIT-JABAR',
       name: 'Jawa Barat',
       unitType: 'REGION',
+      path: '/UNIT-PUSAT/UNIT-JABAR/',
+      depth: 1,
+    },
+  });
+
+  const unitBandung = await prisma.orgUnit.upsert({
+    where: { organizationId_code: { organizationId: org1.id, code: 'UNIT-BANDUNG' } },
+    update: { parentId: unitJabar.id, path: '/UNIT-PUSAT/UNIT-JABAR/UNIT-BANDUNG/', depth: 2 },
+    create: {
+      organizationId: org1.id,
+      parentId: unitJabar.id,
+      code: 'UNIT-BANDUNG',
+      name: 'Posko Bandung Raya',
+      unitType: 'FIELD',
+      path: '/UNIT-PUSAT/UNIT-JABAR/UNIT-BANDUNG/',
+      depth: 2,
     },
   });
 
   const unitJateng = await prisma.orgUnit.upsert({
-    where: {
-      organizationId_code: { organizationId: org.id, code: 'UNIT-JATENG' },
-    },
-    update: {},
+    where: { organizationId_code: { organizationId: org1.id, code: 'UNIT-JATENG' } },
+    update: { parentId: unitPusat.id, path: '/UNIT-PUSAT/UNIT-JATENG/', depth: 1 },
     create: {
-      organizationId: org.id,
-      parentId: centralUnit.id,
+      organizationId: org1.id,
+      parentId: unitPusat.id,
       code: 'UNIT-JATENG',
       name: 'Jawa Tengah',
       unitType: 'REGION',
+      path: '/UNIT-PUSAT/UNIT-JATENG/',
+      depth: 1,
     },
   });
 
-  const unitJatim = await prisma.orgUnit.upsert({
-    where: {
-      organizationId_code: { organizationId: org.id, code: 'UNIT-JATIM' },
-    },
-    update: {},
-    create: {
-      organizationId: org.id,
-      parentId: centralUnit.id,
-      code: 'UNIT-JATIM',
-      name: 'Jawa Timur',
-      unitType: 'REGION',
-    },
-  });
-
-  // 5. Sample Users untuk setiap Role Tenant
-  const demoUsers = [
-    {
-      email: 'superadmin@demo.lumbungplus.id',
-      fullName: 'Rendra Wijaya',
-      roleId: roleMap.SUPER_ADMIN.id,
-      unitId: centralUnit.id,
-    },
-    {
-      email: 'admin@demo.lumbungplus.id',
-      fullName: 'Ayu Lestari',
-      roleId: roleMap.ADMINISTRATOR.id,
-      unitId: centralUnit.id,
-    },
-    {
-      email: 'manajemen@demo.lumbungplus.id',
-      fullName: 'Dimas Putra',
-      roleId: roleMap.MANAJEMEN.id,
-      unitId: centralUnit.id,
-    },
-    {
-      email: 'koordinator@demo.lumbungplus.id',
-      fullName: 'Nadia Permata',
-      roleId: roleMap.KOORDINATOR.id,
-      unitId: unitJabar.id,
-    },
-    {
-      email: 'operator@demo.lumbungplus.id',
-      fullName: 'Fajar Pratama',
-      roleId: roleMap.OPERATOR.id,
-      unitId: unitJabar.id,
-    },
+  // Users Organisasi 1 (seluruh role V2)
+  const org1UsersDef = [
+    { email: 'superadmin@demo.lumbungplus.id', fullName: 'Rendra Wijaya', roleCode: 'SUPER_ADMIN', unitId: unitPusat.id },
+    { email: 'admin@demo.lumbungplus.id', fullName: 'Ayu Lestari', roleCode: 'ADMINISTRATOR', unitId: unitPusat.id },
+    { email: 'adminwilayah@demo.lumbungplus.id', fullName: 'Rizky Maulana', roleCode: 'ADMIN_WILAYAH', unitId: unitJabar.id },
+    { email: 'bendahara@demo.lumbungplus.id', fullName: 'Siti Rahmawati', roleCode: 'BENDAHARA', unitId: unitPusat.id },
+    { email: 'logistik@demo.lumbungplus.id', fullName: 'Hendra Gunawan', roleCode: 'PIC_LOGISTIK', unitId: unitJabar.id },
+    { email: 'verifier@demo.lumbungplus.id', fullName: 'Dewi Anggraini', roleCode: 'DATA_VERIFIER', unitId: unitJabar.id },
+    { email: 'manajemen@demo.lumbungplus.id', fullName: 'Dimas Putra', roleCode: 'MANAJEMEN', unitId: unitPusat.id },
+    { email: 'koordinator@demo.lumbungplus.id', fullName: 'Nadia Permata', roleCode: 'KOORDINATOR_WILAYAH', unitId: unitJabar.id },
+    { email: 'operator@demo.lumbungplus.id', fullName: 'Fajar Pratama', roleCode: 'OPERATOR', unitId: unitBandung.id },
+    { email: 'auditor@demo.lumbungplus.id', fullName: 'Budi Santoso (Auditor)', roleCode: 'AUDITOR', unitId: unitPusat.id },
+    { email: 'donor@demo.lumbungplus.id', fullName: 'Mitra Nusantara (Donor)', roleCode: 'DONOR', unitId: unitPusat.id },
   ];
 
-  const userMap = {};
-  for (const u of demoUsers) {
+  const org1Users = {};
+  for (const u of org1UsersDef) {
     const user = await prisma.user.upsert({
       where: { email: u.email },
-      update: { fullName: u.fullName, roleId: u.roleId, unitId: u.unitId },
+      update: { fullName: u.fullName, organizationId: org1.id, isActive: true },
       create: {
-        organizationId: org.id,
-        roleId: u.roleId,
-        unitId: u.unitId,
+        organizationId: org1.id,
         email: u.email,
         passwordHash,
         fullName: u.fullName,
-        isPlatformOwner: false,
+        platformRole: 'NONE',
         isActive: true,
       },
     });
-    userMap[u.email] = user;
+    await assignUserAccess({
+      organizationId: org1.id,
+      userId: user.id,
+      roleId: org1Roles[u.roleCode].id,
+      unitId: u.unitId,
+    });
+    org1Users[u.email] = user;
   }
 
-  const adminUser = userMap['superadmin@demo.lumbungplus.id'];
-  const koordinatorUser = userMap['koordinator@demo.lumbungplus.id'];
-  const operatorUser = userMap['operator@demo.lumbungplus.id'];
+  // Contoh User Multi-Role & Multi-Unit (Koordinator Wilayah di Jabar & Jateng + PIC Logistik)
+  const multiUser = await prisma.user.upsert({
+    where: { email: 'multirole@demo.lumbungplus.id' },
+    update: { fullName: 'Arif Hidayat (Multi-Role)', organizationId: org1.id, isActive: true },
+    create: {
+      organizationId: org1.id,
+      email: 'multirole@demo.lumbungplus.id',
+      passwordHash,
+      fullName: 'Arif Hidayat (Multi-Role)',
+      platformRole: 'NONE',
+      isActive: true,
+    },
+  });
+  await assignUserAccess({
+    organizationId: org1.id,
+    userId: multiUser.id,
+    roleId: org1Roles.KOORDINATOR_WILAYAH.id,
+    unitId: unitJabar.id,
+  });
+  await prisma.userRole.upsert({
+    where: { userId_roleId: { userId: multiUser.id, roleId: org1Roles.PIC_LOGISTIK.id } },
+    update: {},
+    create: {
+      organizationId: org1.id,
+      userId: multiUser.id,
+      roleId: org1Roles.PIC_LOGISTIK.id,
+      isPrimary: false,
+    },
+  });
+  const multiJatengScope = await prisma.userUnitScope.findFirst({
+    where: { userId: multiUser.id, unitId: unitJateng.id, roleId: org1Roles.KOORDINATOR_WILAYAH.id },
+  });
+  if (!multiJatengScope) {
+    await prisma.userUnitScope.create({
+      data: {
+        organizationId: org1.id,
+        userId: multiUser.id,
+        unitId: unitJateng.id,
+        roleId: org1Roles.KOORDINATOR_WILAYAH.id,
+        includeChildren: true,
+        isPrimary: false,
+      },
+    });
+  }
 
-  // 6. Seed Data Operasional (hanya jika belum ada agar idempoten)
-  const existingEvents = await prisma.event.count({ where: { organizationId: org.id } });
+  // Seed Data Operasional Org 1 (idempoten)
+  const adminUser = org1Users['superadmin@demo.lumbungplus.id'];
+  const koordinatorUser = org1Users['koordinator@demo.lumbungplus.id'];
+  const operatorUser = org1Users['operator@demo.lumbungplus.id'];
+
+  const existingEvents = await prisma.event.count({ where: { organizationId: org1.id } });
   if (existingEvents === 0) {
     const event1 = await prisma.event.create({
       data: {
-        organizationId: org.id,
-        unitId: unitJabar.id,
+        organizationId: org1.id,
+        unitId: unitBandung.id,
         picUserId: koordinatorUser.id,
         title: 'Distribusi Paket Logistik Kab. Bandung',
         location: 'Posko Coblong, Kota Bandung',
@@ -240,7 +483,7 @@ async function main() {
 
     const event2 = await prisma.event.create({
       data: {
-        organizationId: org.id,
+        organizationId: org1.id,
         unitId: unitJateng.id,
         picUserId: adminUser.id,
         title: 'Pendataan Lapangan Kota Semarang',
@@ -250,12 +493,11 @@ async function main() {
       },
     });
 
-    // Tasks
     await prisma.task.createMany({
       data: [
         {
-          organizationId: org.id,
-          unitId: unitJabar.id,
+          organizationId: org1.id,
+          unitId: unitBandung.id,
           assigneeId: operatorUser.id,
           eventId: event1.id,
           title: 'Verifikasi penerimaan 1.200 paket logistik',
@@ -263,7 +505,7 @@ async function main() {
           status: 'IN_PROGRESS',
         },
         {
-          organizationId: org.id,
+          organizationId: org1.id,
           unitId: unitJabar.id,
           assigneeId: operatorUser.id,
           eventId: event1.id,
@@ -272,7 +514,7 @@ async function main() {
           status: 'DONE',
         },
         {
-          organizationId: org.id,
+          organizationId: org1.id,
           unitId: unitJateng.id,
           assigneeId: koordinatorUser.id,
           eventId: event2.id,
@@ -283,20 +525,20 @@ async function main() {
       ],
     });
 
-    // Resources
     const resPaket = await prisma.resource.create({
       data: {
-        organizationId: org.id,
-        unitId: unitJabar.id,
+        organizationId: org1.id,
+        unitId: unitBandung.id,
         name: 'Paket Logistik Dasar',
         category: 'Logistik',
         stockQty: 12400,
         unitMeasure: 'paket',
       },
     });
+
     const resPerangkat = await prisma.resource.create({
       data: {
-        organizationId: org.id,
+        organizationId: org1.id,
         unitId: unitJateng.id,
         name: 'Perangkat Pendataan',
         category: 'Perangkat',
@@ -304,54 +546,43 @@ async function main() {
         unitMeasure: 'unit',
       },
     });
-    await prisma.resource.create({
-      data: {
-        organizationId: org.id,
-        unitId: unitJatim.id,
-        name: 'Armada Operasional',
-        category: 'Armada',
-        stockQty: 68,
-        unitMeasure: 'unit',
-      },
+
+    await prisma.resourceUsage.createMany({
+      data: [
+        {
+          organizationId: org1.id,
+          resourceId: resPaket.id,
+          eventId: event1.id,
+          recordedBy: koordinatorUser.id,
+          qtyUsed: 1200,
+          notes: 'Distribusi tahap 1 Bandung Raya',
+        },
+        {
+          organizationId: org1.id,
+          resourceId: resPerangkat.id,
+          eventId: event2.id,
+          recordedBy: adminUser.id,
+          qtyUsed: 60,
+          notes: 'Alokasi perangkat tim Semarang',
+        },
+      ],
     });
 
-    await prisma.resourceUsage.create({
-      data: {
-        organizationId: org.id,
-        resourceId: resPaket.id,
-        eventId: event1.id,
-        recordedBy: koordinatorUser.id,
-        qtyUsed: 1200,
-        notes: 'Distribusi tahap 1 Bandung Raya',
-      },
-    });
-    await prisma.resourceUsage.create({
-      data: {
-        organizationId: org.id,
-        resourceId: resPerangkat.id,
-        eventId: event2.id,
-        recordedBy: adminUser.id,
-        qtyUsed: 60,
-        notes: 'Alokasi perangkat tim Semarang',
-      },
-    });
-
-    // Field Reports (mengikuti alur BPMN: VALIDATED, SUBMITTED, REVISION)
     await prisma.fieldReport.createMany({
       data: [
         {
-          organizationId: org.id,
-          unitId: unitJabar.id,
+          organizationId: org1.id,
+          unitId: unitBandung.id,
           userId: operatorUser.id,
           eventId: event1.id,
-          summary: 'Pendataan 320 KK di Kec. Cibinong selesai dan seluruh dokumen tervalidasi.',
+          summary: 'Pendataan 320 KK di Bandung Raya selesai dan seluruh dokumen tervalidasi.',
           attachments: [],
           status: 'VALIDATED',
           verifiedBy: koordinatorUser.id,
           verifiedAt: new Date(),
         },
         {
-          organizationId: org.id,
+          organizationId: org1.id,
           unitId: unitJabar.id,
           userId: operatorUser.id,
           eventId: event1.id,
@@ -360,11 +591,11 @@ async function main() {
           status: 'SUBMITTED',
         },
         {
-          organizationId: org.id,
+          organizationId: org1.id,
           unitId: unitJateng.id,
           userId: operatorUser.id,
           eventId: event2.id,
-          summary: 'Sinkronisasi 18 perangkat pendataan tertunda karena kendala sinyal wilayah selatan.',
+          summary: 'Sinkronisasi 18 perangkat pendataan tertunda di Semarang.',
           attachments: [],
           status: 'REVISION',
           reviewNote: 'Mohon lampirkan daftar nomor seri perangkat yang terkendala.',
@@ -374,39 +605,35 @@ async function main() {
       ],
     });
 
-    // Data Records: BUDGET & RESIDENT
     await prisma.dataRecord.createMany({
       data: [
         {
-          organizationId: org.id,
-          unitId: centralUnit.id,
+          organizationId: org1.id,
+          unitId: unitPusat.id,
           createdBy: adminUser.id,
           category: 'BUDGET',
+          containsPii: false,
           payload: { name: 'Mobilisasi & Transportasi Lapangan', planned: 1800000000, realized: 1404000000, status: 'Perlu Pantauan' },
         },
         {
-          organizationId: org.id,
-          unitId: centralUnit.id,
+          organizationId: org1.id,
+          unitId: unitPusat.id,
           createdBy: adminUser.id,
           category: 'BUDGET',
+          containsPii: false,
           payload: { name: 'Pengadaan Logistik & Material', planned: 1500000000, realized: 1080000000, status: 'Sesuai Rencana' },
         },
         {
-          organizationId: org.id,
-          unitId: centralUnit.id,
-          createdBy: adminUser.id,
-          category: 'BUDGET',
-          payload: { name: 'Operasional Posko Wilayah', planned: 1100000000, realized: 825000000, status: 'Sesuai Rencana' },
-        },
-        {
-          organizationId: org.id,
-          unitId: unitJabar.id,
+          organizationId: org1.id,
+          unitId: unitBandung.id,
           createdBy: koordinatorUser.id,
           category: 'RESIDENT',
+          containsPii: true,
           payload: {
-            nik: '3201••••••••••04',
+            nik: '3201012345670004',
+            noHp: '081234567890',
             name: 'Rina Kurniawati',
-            domicile: 'Cibinong, Kab. Bogor',
+            domicile: 'Coblong, Kota Bandung',
             province: 'Jawa Barat',
             category: 'Prioritas Tinggi',
             need: 'Kebutuhan pangan & kesehatan',
@@ -415,28 +642,14 @@ async function main() {
           },
         },
         {
-          organizationId: org.id,
-          unitId: unitJabar.id,
-          createdBy: operatorUser.id,
-          category: 'RESIDENT',
-          payload: {
-            nik: '3273••••••••••18',
-            name: 'Ahmad Fauzi',
-            domicile: 'Coblong, Kota Bandung',
-            province: 'Jawa Barat',
-            category: 'Terdampak Langsung',
-            need: 'Dukungan usaha mikro',
-            officer: 'Fajar Pratama',
-            status: 'Terverifikasi',
-          },
-        },
-        {
-          organizationId: org.id,
+          organizationId: org1.id,
           unitId: unitJateng.id,
           createdBy: adminUser.id,
           category: 'RESIDENT',
+          containsPii: true,
           payload: {
-            nik: '3374••••••••••27',
+            nik: '3374098765430027',
+            noHp: '081987654321',
             name: 'Dewi Anggraini',
             domicile: 'Tembalang, Semarang',
             province: 'Jawa Tengah',
@@ -449,10 +662,9 @@ async function main() {
       ],
     });
 
-    // Communications
     await prisma.communication.create({
       data: {
-        organizationId: org.id,
+        organizationId: org1.id,
         senderId: koordinatorUser.id,
         targetUnitId: unitJabar.id,
         title: 'Koordinasi Distribusi Tahap 1',
@@ -461,7 +673,7 @@ async function main() {
     });
   }
 
-  // 7. Organisasi ke-2 (NUSANTARA-ORG) untuk uji isolasi multi-tenant
+  // 4. Organisasi 2: NUSANTARA-ORG (isolasi multi-tenant)
   const org2 = await prisma.organization.upsert({
     where: { code: 'NUSANTARA-ORG' },
     update: {},
@@ -472,88 +684,89 @@ async function main() {
     },
   });
 
-  const org2RoleMap = {};
-  for (const r of DEFAULT_ROLES) {
-    const role = await prisma.role.upsert({
-      where: {
-        organizationId_code: { organizationId: org2.id, code: r.code },
-      },
-      update: { name: r.name, permissions: r.permissions },
-      create: {
-        organizationId: org2.id,
-        code: r.code,
-        name: r.name,
-        permissions: r.permissions,
-      },
-    });
-    org2RoleMap[r.code] = role;
-  }
+  await prisma.organizationSubscription.upsert({
+    where: { organizationId: org2.id },
+    update: { planId: planMap.STARTER.id, status: 'TRIAL' },
+    create: {
+      organizationId: org2.id,
+      planId: planMap.STARTER.id,
+      status: 'TRIAL',
+    },
+  });
+
+  const org2Roles = await upsertRolesForOrg(org2.id);
 
   const org2UnitPusat = await prisma.orgUnit.upsert({
-    where: {
-      organizationId_code: { organizationId: org2.id, code: 'NUS-PUSAT' },
-    },
-    update: {},
+    where: { organizationId_code: { organizationId: org2.id, code: 'NUS-PUSAT' } },
+    update: { path: '/NUS-PUSAT/', depth: 0 },
     create: {
       organizationId: org2.id,
       code: 'NUS-PUSAT',
       name: 'Markas Pusat Nusantara',
       unitType: 'HEADQUARTERS',
+      path: '/NUS-PUSAT/',
+      depth: 0,
     },
   });
 
-  const org2UnitSulawesi = await prisma.orgUnit.upsert({
-    where: {
-      organizationId_code: { organizationId: org2.id, code: 'NUS-SULSEL' },
-    },
-    update: {},
+  const org2UnitSulsel = await prisma.orgUnit.upsert({
+    where: { organizationId_code: { organizationId: org2.id, code: 'NUS-SULSEL' } },
+    update: { parentId: org2UnitPusat.id, path: '/NUS-PUSAT/NUS-SULSEL/', depth: 1 },
     create: {
       organizationId: org2.id,
       parentId: org2UnitPusat.id,
       code: 'NUS-SULSEL',
       name: 'Sulawesi Selatan',
       unitType: 'REGION',
+      path: '/NUS-PUSAT/NUS-SULSEL/',
+      depth: 1,
     },
   });
 
   const org2Admin = await prisma.user.upsert({
     where: { email: 'superadmin@nusantara.lumbungplus.id' },
-    update: { roleId: org2RoleMap.SUPER_ADMIN.id, unitId: org2UnitPusat.id },
+    update: { fullName: 'Bima Sakti (Org 2)', organizationId: org2.id, isActive: true },
     create: {
       organizationId: org2.id,
-      roleId: org2RoleMap.SUPER_ADMIN.id,
-      unitId: org2UnitPusat.id,
       email: 'superadmin@nusantara.lumbungplus.id',
       passwordHash,
       fullName: 'Bima Sakti (Org 2)',
-      isPlatformOwner: false,
+      platformRole: 'NONE',
       isActive: true,
     },
+  });
+  await assignUserAccess({
+    organizationId: org2.id,
+    userId: org2Admin.id,
+    roleId: org2Roles.SUPER_ADMIN.id,
+    unitId: org2UnitPusat.id,
   });
 
   const org2Op = await prisma.user.upsert({
     where: { email: 'operator@nusantara.lumbungplus.id' },
-    update: { roleId: org2RoleMap.OPERATOR.id, unitId: org2UnitSulawesi.id },
+    update: { fullName: 'Sari Dewi (Org 2)', organizationId: org2.id, isActive: true },
     create: {
       organizationId: org2.id,
-      roleId: org2RoleMap.OPERATOR.id,
-      unitId: org2UnitSulawesi.id,
       email: 'operator@nusantara.lumbungplus.id',
       passwordHash,
       fullName: 'Sari Dewi (Org 2)',
-      isPlatformOwner: false,
+      platformRole: 'NONE',
       isActive: true,
     },
   });
-
-  const existingOrg2Reports = await prisma.fieldReport.count({
-    where: { organizationId: org2.id },
+  await assignUserAccess({
+    organizationId: org2.id,
+    userId: org2Op.id,
+    roleId: org2Roles.OPERATOR.id,
+    unitId: org2UnitSulsel.id,
   });
+
+  const existingOrg2Reports = await prisma.fieldReport.count({ where: { organizationId: org2.id } });
   if (existingOrg2Reports === 0) {
     await prisma.resource.create({
       data: {
         organizationId: org2.id,
-        unitId: org2UnitSulawesi.id,
+        unitId: org2UnitSulsel.id,
         name: 'Paket Pangan Makassar',
         category: 'Logistik',
         stockQty: 3200,
@@ -563,7 +776,7 @@ async function main() {
     await prisma.fieldReport.create({
       data: {
         organizationId: org2.id,
-        unitId: org2UnitSulawesi.id,
+        unitId: org2UnitSulsel.id,
         userId: org2Op.id,
         summary: 'Penyaluran awal 500 paket pangan di Posko Makassar berjalan lancar.',
         attachments: [],
@@ -576,17 +789,13 @@ async function main() {
         unitId: org2UnitPusat.id,
         createdBy: org2Admin.id,
         category: 'BUDGET',
-        payload: {
-          name: 'Operasional Wilayah Timur',
-          planned: 500000000,
-          realized: 175000000,
-          status: 'Sesuai Rencana',
-        },
+        containsPii: false,
+        payload: { name: 'Operasional Wilayah Timur', planned: 500000000, realized: 175000000, status: 'Sesuai Rencana' },
       },
     });
   }
 
-  console.log('Seed selesai (2 organisasi demo). Password default semua akun: Password123!');
+  console.log('Seed V2 selesai (3 plan SaaS, 3 akun Platform, 2 organisasi, 11 role V2). Password default: Password123!');
 }
 
 main()

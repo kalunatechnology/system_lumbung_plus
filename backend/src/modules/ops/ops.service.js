@@ -1,12 +1,22 @@
 const prisma = require('../../config/prisma');
 const { AppError } = require('../../utils/errors');
 const { recordAuditLog } = require('../../utils/audit');
+const { buildScopeFilter, assertUnitAccess } = require('../../utils/accessControl');
+
+function hasTaskManage(user) {
+  const perms = user?.permissions || [];
+  return perms.includes('*') || perms.includes('tasks:manage');
+}
 
 // --- EVENTS (UC-08) ---
-async function listEvents(organizationId, { unitId } = {}) {
+async function listEvents(organizationId, user, { unitId } = {}) {
+  if (unitId) assertUnitAccess(user, unitId);
+  const scopeFilter = buildScopeFilter(user, { ownerField: 'picUserId', unitField: 'unitId' });
+
   return prisma.event.findMany({
     where: {
       organizationId,
+      ...scopeFilter,
       ...(unitId ? { unitId } : {}),
     },
     orderBy: { startAt: 'asc' },
@@ -18,14 +28,17 @@ async function listEvents(organizationId, { unitId } = {}) {
   });
 }
 
-async function createEvent(organizationId, actorId, payload) {
+async function createEvent(organizationId, user, payload) {
+  const targetUnitId = payload.unitId || user.unitId || null;
+  if (targetUnitId) assertUnitAccess(user, targetUnitId);
+
   const pic = await prisma.user.findFirst({ where: { id: payload.picUserId, organizationId } });
   if (!pic) throw new AppError('PIC user tidak ditemukan di organisasi ini', 404);
 
   const event = await prisma.event.create({
     data: {
       organizationId,
-      unitId: payload.unitId || null,
+      unitId: targetUnitId,
       picUserId: payload.picUserId,
       title: payload.title,
       location: payload.location || null,
@@ -37,7 +50,7 @@ async function createEvent(organizationId, actorId, payload) {
 
   await recordAuditLog({
     organizationId,
-    actorId,
+    actorId: user.id,
     action: 'CREATE_EVENT',
     entityName: 'events',
     entityId: event.id,
@@ -46,9 +59,12 @@ async function createEvent(organizationId, actorId, payload) {
   return event;
 }
 
-async function updateEvent(organizationId, actorId, id, payload) {
-  const existing = await prisma.event.findFirst({ where: { id, organizationId } });
-  if (!existing) throw new AppError('Agenda kegiatan tidak ditemukan', 404);
+async function updateEvent(organizationId, user, id, payload) {
+  const scopeFilter = buildScopeFilter(user, { ownerField: 'picUserId', unitField: 'unitId' });
+  const existing = await prisma.event.findFirst({ where: { id, organizationId, ...scopeFilter } });
+  if (!existing) throw new AppError('Agenda kegiatan tidak ditemukan atau di luar cakupan akses', 404);
+
+  if (payload.unitId) assertUnitAccess(user, payload.unitId);
 
   const data = { ...payload };
   if (payload.startAt) data.startAt = new Date(payload.startAt);
@@ -57,7 +73,7 @@ async function updateEvent(organizationId, actorId, id, payload) {
   const event = await prisma.event.update({ where: { id }, data });
   await recordAuditLog({
     organizationId,
-    actorId,
+    actorId: user.id,
     action: 'UPDATE_EVENT',
     entityName: 'events',
     entityId: event.id,
@@ -67,14 +83,17 @@ async function updateEvent(organizationId, actorId, id, payload) {
 
 // --- TASKS (UC-06 & UC-07) ---
 async function listTasks(organizationId, user, { status, unitId, mine } = {}) {
+  if (unitId) assertUnitAccess(user, unitId);
+  const scopeFilter = buildScopeFilter(user, { ownerField: 'assigneeId', unitField: 'unitId' });
+
   const where = {
     organizationId,
+    ...scopeFilter,
     ...(status ? { status } : {}),
     ...(unitId ? { unitId } : {}),
   };
 
-  // Operator atau filter ?mine=true hanya melihat tugas miliknya
-  if (user.roleCode === 'OPERATOR' || mine === 'true') {
+  if (mine === 'true') {
     where.assigneeId = user.id;
   }
 
@@ -89,7 +108,10 @@ async function listTasks(organizationId, user, { status, unitId, mine } = {}) {
   });
 }
 
-async function createTask(organizationId, actorId, payload) {
+async function createTask(organizationId, user, payload) {
+  const targetUnitId = payload.unitId || user.unitId || null;
+  if (targetUnitId) assertUnitAccess(user, targetUnitId);
+
   if (payload.assigneeId) {
     const assignee = await prisma.user.findFirst({ where: { id: payload.assigneeId, organizationId } });
     if (!assignee) throw new AppError('Assignee tidak ditemukan di organisasi ini', 404);
@@ -102,7 +124,7 @@ async function createTask(organizationId, actorId, payload) {
   const task = await prisma.task.create({
     data: {
       organizationId,
-      unitId: payload.unitId || null,
+      unitId: targetUnitId,
       assigneeId: payload.assigneeId || null,
       eventId: payload.eventId || null,
       title: payload.title,
@@ -114,7 +136,7 @@ async function createTask(organizationId, actorId, payload) {
 
   await recordAuditLog({
     organizationId,
-    actorId,
+    actorId: user.id,
     action: 'CREATE_TASK',
     entityName: 'tasks',
     entityId: task.id,
@@ -123,9 +145,12 @@ async function createTask(organizationId, actorId, payload) {
   return task;
 }
 
-async function updateTask(organizationId, actorId, id, payload) {
-  const existing = await prisma.task.findFirst({ where: { id, organizationId } });
-  if (!existing) throw new AppError('Tugas tidak ditemukan', 404);
+async function updateTask(organizationId, user, id, payload) {
+  const scopeFilter = buildScopeFilter(user, { ownerField: 'assigneeId', unitField: 'unitId' });
+  const existing = await prisma.task.findFirst({ where: { id, organizationId, ...scopeFilter } });
+  if (!existing) throw new AppError('Tugas tidak ditemukan atau di luar cakupan akses', 404);
+
+  if (payload.unitId) assertUnitAccess(user, payload.unitId);
 
   const data = { ...payload };
   if (payload.dueAt !== undefined) data.dueAt = payload.dueAt ? new Date(payload.dueAt) : null;
@@ -133,7 +158,7 @@ async function updateTask(organizationId, actorId, id, payload) {
   const task = await prisma.task.update({ where: { id }, data });
   await recordAuditLog({
     organizationId,
-    actorId,
+    actorId: user.id,
     action: 'UPDATE_TASK',
     entityName: 'tasks',
     entityId: task.id,
@@ -143,11 +168,12 @@ async function updateTask(organizationId, actorId, id, payload) {
 }
 
 async function updateTaskStatus(organizationId, user, id, status) {
-  const existing = await prisma.task.findFirst({ where: { id, organizationId } });
-  if (!existing) throw new AppError('Tugas tidak ditemukan', 404);
+  const scopeFilter = buildScopeFilter(user, { ownerField: 'assigneeId', unitField: 'unitId' });
+  const existing = await prisma.task.findFirst({ where: { id, organizationId, ...scopeFilter } });
+  if (!existing) throw new AppError('Tugas tidak ditemukan atau di luar cakupan akses', 404);
 
-  if (user.roleCode === 'OPERATOR' && existing.assigneeId !== user.id) {
-    throw new AppError('Operator hanya dapat memperbarui status tugas miliknya sendiri', 403);
+  if (!hasTaskManage(user) && existing.assigneeId !== user.id) {
+    throw new AppError('Anda hanya dapat memperbarui status tugas milik sendiri', 403);
   }
 
   const task = await prisma.task.update({
@@ -167,13 +193,18 @@ async function updateTaskStatus(organizationId, user, id, status) {
 }
 
 // --- RESOURCES & USAGES (UC-11) ---
-async function listResources(organizationId, { category, unitId } = {}) {
+async function listResources(organizationId, user, { category, unitId } = {}) {
+  if (unitId) assertUnitAccess(user, unitId);
+  const scopeFilter = buildScopeFilter(user, { ownerField: 'id', unitField: 'unitId' });
+  const where = {
+    organizationId,
+    ...(user.effectiveScopeLevel !== 'OWN' ? scopeFilter : {}),
+    ...(category ? { category } : {}),
+    ...(unitId ? { unitId } : {}),
+  };
+
   return prisma.resource.findMany({
-    where: {
-      organizationId,
-      ...(category ? { category } : {}),
-      ...(unitId ? { unitId } : {}),
-    },
+    where,
     orderBy: { name: 'asc' },
     include: {
       unit: { select: { id: true, code: true, name: true } },
@@ -181,11 +212,14 @@ async function listResources(organizationId, { category, unitId } = {}) {
   });
 }
 
-async function createResource(organizationId, actorId, payload) {
+async function createResource(organizationId, user, payload) {
+  const targetUnitId = payload.unitId || user.unitId || null;
+  if (targetUnitId) assertUnitAccess(user, targetUnitId);
+
   const resource = await prisma.resource.create({
     data: {
       organizationId,
-      unitId: payload.unitId || null,
+      unitId: targetUnitId,
       name: payload.name,
       category: payload.category,
       stockQty: payload.stockQty ?? 0,
@@ -195,7 +229,7 @@ async function createResource(organizationId, actorId, payload) {
 
   await recordAuditLog({
     organizationId,
-    actorId,
+    actorId: user.id,
     action: 'CREATE_RESOURCE',
     entityName: 'resources',
     entityId: resource.id,
@@ -204,14 +238,19 @@ async function createResource(organizationId, actorId, payload) {
   return resource;
 }
 
-async function updateResource(organizationId, actorId, id, payload) {
-  const existing = await prisma.resource.findFirst({ where: { id, organizationId } });
-  if (!existing) throw new AppError('Aset/logistik tidak ditemukan', 404);
+async function updateResource(organizationId, user, id, payload) {
+  const scopeFilter = buildScopeFilter(user, { ownerField: 'id', unitField: 'unitId' });
+  const existing = await prisma.resource.findFirst({
+    where: { id, organizationId, ...(user.effectiveScopeLevel !== 'OWN' ? scopeFilter : {}) },
+  });
+  if (!existing) throw new AppError('Aset/logistik tidak ditemukan atau di luar cakupan akses', 404);
+
+  if (payload.unitId) assertUnitAccess(user, payload.unitId);
 
   const resource = await prisma.resource.update({ where: { id }, data: payload });
   await recordAuditLog({
     organizationId,
-    actorId,
+    actorId: user.id,
     action: 'UPDATE_RESOURCE',
     entityName: 'resources',
     entityId: resource.id,
@@ -219,12 +258,14 @@ async function updateResource(organizationId, actorId, id, payload) {
   return resource;
 }
 
-async function recordResourceUsage(organizationId, actorId, payload) {
+async function recordResourceUsage(organizationId, user, payload) {
   const result = await prisma.$transaction(async (tx) => {
     const resource = await tx.resource.findFirst({
       where: { id: payload.resourceId, organizationId },
     });
     if (!resource) throw new AppError('Aset/logistik tidak ditemukan', 404);
+    if (resource.unitId) assertUnitAccess(user, resource.unitId);
+
     if (resource.stockQty < payload.qtyUsed) {
       throw new AppError(`Stok tidak mencukupi (tersedia: ${resource.stockQty} ${resource.unitMeasure})`, 400);
     }
@@ -244,7 +285,7 @@ async function recordResourceUsage(organizationId, actorId, payload) {
         organizationId,
         resourceId: resource.id,
         eventId: payload.eventId || null,
-        recordedBy: actorId,
+        recordedBy: user.id,
         qtyUsed: payload.qtyUsed,
         notes: payload.notes || null,
       },
@@ -255,7 +296,7 @@ async function recordResourceUsage(organizationId, actorId, payload) {
 
   await recordAuditLog({
     organizationId,
-    actorId,
+    actorId: user.id,
     action: 'RECORD_RESOURCE_USAGE',
     entityName: 'resource_usages',
     entityId: result.usage.id,
@@ -265,13 +306,22 @@ async function recordResourceUsage(organizationId, actorId, payload) {
   return result;
 }
 
-async function listResourceUsages(organizationId, { resourceId, eventId } = {}) {
+async function listResourceUsages(organizationId, user, { resourceId, eventId } = {}) {
+  const scopeFilter = buildScopeFilter(user, { ownerField: 'recordedBy', unitField: 'unitId' });
+  const where = {
+    organizationId,
+    ...(resourceId ? { resourceId } : {}),
+    ...(eventId ? { eventId } : {}),
+  };
+
+  if (user.effectiveScopeLevel === 'UNIT_TREE' || user.effectiveScopeLevel === 'UNIT') {
+    where.resource = { unitId: { in: user.allowedUnitIds || [] } };
+  } else if (user.effectiveScopeLevel === 'OWN') {
+    Object.assign(where, scopeFilter);
+  }
+
   return prisma.resourceUsage.findMany({
-    where: {
-      organizationId,
-      ...(resourceId ? { resourceId } : {}),
-      ...(eventId ? { eventId } : {}),
-    },
+    where,
     orderBy: { createdAt: 'desc' },
     include: {
       resource: { select: { id: true, name: true, unitMeasure: true } },

@@ -1,150 +1,72 @@
-<svg viewBox="0 0 680 680" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 680 720" xmlns="http://www.w3.org/2000/svg">
   <style>
     text { font-family: 'Google Sans Flex', var(--font-family, 'Google Sans', sans-serif); font-weight: 400; stroke: none; }
-    .t-uc { font-size: 12.5px; fill: var(--text-primary, #000000); fill: light-dark(#000000, #e0e0e0); }
-    .t-actor { font-size: 12.5px; fill: var(--text-primary, #000000); fill: light-dark(#000000, #e0e0e0); }
-    .t-zone { font-size: 11.5px; fill: var(--text-tertiary, #5f6368); fill: light-dark(#5f6368, #9aa0a6); }
-    .uc-pill { fill: var(--bg-card, #f2f0f0); fill: light-dark(#f2f0f0, #242528); stroke: var(--border, #727676); stroke-width: 1; }
-    .uc-focal { fill: var(--accent-container, #dcf1ff); fill: light-dark(#dcf1ff, #192967); stroke: var(--accent, #3186ff); stroke-width: 1.25; }
-    .stick { fill: none; stroke: var(--text-primary, #000000); stroke: light-dark(#000000, #e0e0e0); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-    .stick-head { fill: var(--bg-card, #f2f0f0); fill: light-dark(#f2f0f0, #242528); stroke: var(--text-primary, #000000); stroke: light-dark(#000000, #e0e0e0); stroke-width: 1.4; }
-    .stick-head-focal { fill: var(--accent-container, #dcf1ff); fill: light-dark(#dcf1ff, #192967); stroke: var(--accent, #3186ff); stroke-width: 1.4; }
-    .divider { fill: none; stroke: var(--border, #727676); stroke-width: 1; stroke-dasharray: 4 4; }
-    .conn { fill: none; stroke: var(--text-tertiary, #5f6368); stroke: light-dark(#5f6368, #9aa0a6); stroke-width: 1.1; stroke-opacity: 0.4; }
-    .conn-focal { fill: none; stroke: var(--accent, #3186ff); stroke: light-dark(#3186ff, #9dd2ff); stroke-width: 1.3; stroke-opacity: 0.75; }
+    .t-uc { font-size: 12px; fill: light-dark(#000000, #e0e0e0); }
+    .t-actor { font-size: 11.5px; fill: light-dark(#000000, #e0e0e0); }
+    .t-zone { font-size: 11px; fill: light-dark(#5f6368, #9aa0a6); }
+    .uc-pill { fill: light-dark(#f2f0f0, #242528); stroke: #727676; stroke-width: 1; }
+    .uc-focal { fill: light-dark(#dcf1ff, #192967); stroke: #3186ff; stroke-width: 1.25; }
+    .divider { fill: none; stroke: #727676; stroke-width: 1; stroke-dasharray: 4 4; }
   </style>
 
-  
-  <line class="divider" x1="166" y1="16" x2="166" y2="664" />
-  <line class="divider" x1="184" y1="74" x2="660" y2="74" />
-  <line class="divider" x1="184" y1="320" x2="660" y2="320" />
-  <line class="divider" x1="184" y1="602" x2="660" y2="602" />
+  <line class="divider" x1="176" y1="16" x2="176" y2="700" />
+  <line class="divider" x1="194" y1="108" x2="660" y2="108" />
+  <line class="divider" x1="194" y1="360" x2="660" y2="360" />
 
-  
-  <path class="conn-focal" d="M 118 52 C 182 52, 182 49, 246 49" />
+  <!-- Actors -->
+  <rect class="uc-focal" x="18" y="34" width="144" height="44" rx="22" />
+  <text class="t-actor" x="90" y="56" text-anchor="middle">Platform Staff (3 Role)</text>
 
-  
-  <path class="conn" d="M 118 164 C 182 164, 182 119, 246 119" />
-  <path class="conn" d="M 118 164 C 182 164, 182 154, 246 154" />
-  <path class="conn" d="M 118 164 C 182 164, 182 189, 246 189" />
-  <path class="conn" d="M 118 164 C 182 164, 182 224, 246 224" />
-  <path class="conn" d="M 118 164 C 182 164, 182 259, 246 259" />
+  <rect class="uc-pill" x="18" y="124" width="144" height="44" rx="22" />
+  <text class="t-actor" x="90" y="146" text-anchor="middle">Super Admin / Admin</text>
 
-  
-  <path class="conn" d="M 118 276 C 182 276, 182 119, 246 119" />
-  <path class="conn" d="M 118 276 C 182 276, 182 224, 246 224" />
-  <path class="conn" d="M 118 276 C 182 276, 182 365, 246 365" />
-  <path class="conn" d="M 118 276 C 182 276, 182 470, 246 470" />
-  <path class="conn" d="M 118 276 C 182 276, 182 540, 246 540" />
+  <rect class="uc-pill" x="18" y="214" width="144" height="44" rx="22" />
+  <text class="t-actor" x="90" y="236" text-anchor="middle">Admin Wilayah</text>
 
-  
-  <path class="conn" d="M 118 388 C 182 388, 182 119, 246 119" />
-  <path class="conn-focal" d="M 118 388 C 182 388, 182 259, 246 259" />
-  <path class="conn-focal" d="M 118 388 C 182 388, 182 294, 246 294" />
-  <path class="conn" d="M 118 388 C 182 388, 182 575, 246 575" />
+  <rect class="uc-pill" x="18" y="304" width="144" height="44" rx="22" />
+  <text class="t-actor" x="90" y="326" text-anchor="middle">Bendahara / Logistik / Verifier</text>
 
-  
-  <path class="conn" d="M 118 500 C 182 500, 182 119, 246 119" />
-  <path class="conn" d="M 118 500 C 182 500, 182 259, 246 259" />
-  <path class="conn" d="M 118 500 C 182 500, 182 294, 246 294" />
-  <path class="conn" d="M 118 500 C 182 500, 182 365, 246 365" />
-  <path class="conn" d="M 118 500 C 182 500, 182 400, 246 400" />
-  <path class="conn" d="M 118 500 C 182 500, 182 435, 246 435" />
-  <path class="conn" d="M 118 500 C 182 500, 182 470, 246 470" />
-  <path class="conn-focal" d="M 118 500 C 182 500, 182 505, 246 505" />
-  <path class="conn" d="M 118 500 C 182 500, 182 540, 246 540" />
-  <path class="conn" d="M 118 500 C 182 500, 182 575, 246 575" />
+  <rect class="uc-pill" x="18" y="394" width="144" height="44" rx="22" />
+  <text class="t-actor" x="90" y="416" text-anchor="middle">Manajemen / Auditor / Donor</text>
 
-  
-  <path class="conn" d="M 118 612 C 182 612, 182 119, 246 119" />
-  <path class="conn" d="M 118 612 C 182 612, 182 365, 246 365" />
-  <path class="conn" d="M 118 612 C 182 612, 182 435, 246 435" />
-  <path class="conn" d="M 118 612 C 182 612, 182 575, 246 575" />
-  <path class="conn-focal" d="M 118 612 C 182 612, 182 647, 246 647" />
+  <rect class="uc-focal" x="18" y="484" width="144" height="44" rx="22" />
+  <text class="t-actor" x="90" y="506" text-anchor="middle">Koordinator Wilayah</text>
 
-  
-  <circle class="stick-head-focal" cx="78" cy="34" r="6.5" />
-  <path class="stick" d="M 78 41 L 78 56 M 67 47 L 89 47 M 78 56 L 70 67 M 78 56 L 86 67" />
-  <text class="t-actor" x="78" y="82" text-anchor="middle" dominant-baseline="central">Platform Owner</text>
+  <rect class="uc-focal" x="18" y="574" width="144" height="44" rx="22" />
+  <text class="t-actor" x="90" y="596" text-anchor="middle">Operator</text>
 
-  
-  <circle class="stick-head" cx="78" cy="146" r="6.5" />
-  <path class="stick" d="M 78 153 L 78 168 M 67 159 L 89 159 M 78 168 L 70 179 M 78 168 L 86 179" />
-  <text class="t-actor" x="78" y="194" text-anchor="middle" dominant-baseline="central">Super Admin</text>
+  <!-- Platform Zone -->
+  <text class="t-zone" x="210" y="22">Level Platform SaaS (Global — Lintas Tenant)</text>
+  <rect class="uc-focal" x="210" y="32" width="446" height="28" rx="14" />
+  <text class="t-uc" x="433" y="46" text-anchor="middle">UC-00: Kelola Tenant, Onboarding, Paket SaaS &amp; Kuota</text>
+  <rect class="uc-focal" x="210" y="68" width="446" height="28" rx="14" />
+  <text class="t-uc" x="433" y="82" text-anchor="middle">UC-15: Impersonation Ter-audit (Platform Owner / Support)</text>
 
-  
-  <circle class="stick-head" cx="78" cy="258" r="6.5" />
-  <path class="stick" d="M 78 265 L 78 280 M 67 271 L 89 271 M 78 280 L 70 291 M 78 280 L 86 291" />
-  <text class="t-actor" x="78" y="306" text-anchor="middle" dominant-baseline="central">Administrator</text>
+  <!-- Tenant Admin & Governance Zone -->
+  <text class="t-zone" x="210" y="128">Tata Kelola Organisasi (Multi-Role, Unit-Tree &amp; PII Guard)</text>
+  <rect class="uc-pill" x="210" y="140" width="446" height="28" rx="14" />
+  <text class="t-uc" x="433" y="154" text-anchor="middle">UC-01: Login Multi-Role &amp; Switch Context (/auth/switch-context)</text>
+  <rect class="uc-pill" x="210" y="176" width="446" height="28" rx="14" />
+  <text class="t-uc" x="433" y="190" text-anchor="middle">UC-02: Kelola Role Granular (ScopeLevel, allowPii, isExternal)</text>
+  <rect class="uc-pill" x="210" y="212" width="446" height="28" rx="14" />
+  <text class="t-uc" x="433" y="226" text-anchor="middle">UC-03: Pantau Audit Trail Organisasi + Impersonator ID</text>
+  <rect class="uc-pill" x="210" y="248" width="446" height="28" rx="14" />
+  <text class="t-uc" x="433" y="262" text-anchor="middle">UC-04: Kelola Unit-Tree (path/depth) &amp; Multi-Unit User (Anti-Escalation)</text>
+  <rect class="uc-focal" x="210" y="284" width="446" height="28" rx="14" />
+  <text class="t-uc" x="433" y="298" text-anchor="middle">UC-13 &amp; UC-14: Dashboard Scope-Filtered &amp; Ekspor PII-Safe</text>
 
-  
-  <circle class="stick-head" cx="78" cy="370" r="6.5" />
-  <path class="stick" d="M 78 377 L 78 392 M 67 383 L 89 383 M 78 392 L 70 403 M 78 392 L 86 403" />
-  <text class="t-actor" x="78" y="418" text-anchor="middle" dominant-baseline="central">Manajemen</text>
-
-  
-  <circle class="stick-head" cx="78" cy="482" r="6.5" />
-  <path class="stick" d="M 78 489 L 78 504 M 67 495 L 89 495 M 78 504 L 70 515 M 78 504 L 86 515" />
-  <text class="t-actor" x="78" y="530" text-anchor="middle" dominant-baseline="central">Koordinator</text>
-
-  
-  <circle class="stick-head" cx="78" cy="594" r="6.5" />
-  <path class="stick" d="M 78 601 L 78 616 M 67 607 L 89 607 M 78 616 L 70 627 M 78 616 L 86 627" />
-  <text class="t-actor" x="78" y="642" text-anchor="middle" dominant-baseline="central">Operator</text>
-
-  
-  <text class="t-zone" x="246" y="20" text-anchor="start" dominant-baseline="central">Level Platform (Global — Lintas Tenant)</text>
-  <rect class="uc-focal" x="246" y="34" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="49" text-anchor="middle" dominant-baseline="central">UC-00: Kelola Tenant &amp; Onboarding Organisasi</text>
-
-  
-  <text class="t-zone" x="246" y="90" text-anchor="start" dominant-baseline="central">Web Dashboard (Next.js) — Terkunci per organization_id</text>
-
-  <rect class="uc-pill" x="246" y="104" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="119" text-anchor="middle" dominant-baseline="central">UC-01: Login &amp; Sesi (Kunci organization_id di JWT)</text>
-
-  <rect class="uc-pill" x="246" y="139" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="154" text-anchor="middle" dominant-baseline="central">UC-02: Kelola Role &amp; Hak Akses Organisasi</text>
-
-  <rect class="uc-pill" x="246" y="174" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="189" text-anchor="middle" dominant-baseline="central">UC-03: Pantau Audit Trail Organisasi</text>
-
-  <rect class="uc-pill" x="246" y="209" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="224" text-anchor="middle" dominant-baseline="central">UC-04: Kelola Unit &amp; User Organisasi</text>
-
-  <rect class="uc-focal" x="246" y="244" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="259" text-anchor="middle" dominant-baseline="central">UC-13: Pantau Dashboard &amp; Analitik</text>
-
-  <rect class="uc-focal" x="246" y="279" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="294" text-anchor="middle" dominant-baseline="central">UC-14: Ekspor Laporan Evaluasi</text>
-
-  
-  <text class="t-zone" x="246" y="336" text-anchor="start" dominant-baseline="central">Lintas Platform (Web + Android) — Terkunci per organization_id</text>
-
-  <rect class="uc-pill" x="246" y="350" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="365" text-anchor="middle" dominant-baseline="central">UC-05: Kelola Data Terstruktur</text>
-
-  <rect class="uc-pill" x="246" y="385" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="400" text-anchor="middle" dominant-baseline="central">UC-06: Buat &amp; Bagi Tugas</text>
-
-  <rect class="uc-pill" x="246" y="420" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="435" text-anchor="middle" dominant-baseline="central">UC-07: Update Progres &amp; Status Tugas</text>
-
-  <rect class="uc-pill" x="246" y="455" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="470" text-anchor="middle" dominant-baseline="central">UC-08: Kelola Agenda Kegiatan</text>
-
-  <rect class="uc-focal" x="246" y="490" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="505" text-anchor="middle" dominant-baseline="central">UC-10: Verifikasi Laporan Lapangan</text>
-
-  <rect class="uc-pill" x="246" y="525" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="540" text-anchor="middle" dominant-baseline="central">UC-11: Kelola Aset &amp; Logistik</text>
-
-  <rect class="uc-pill" x="246" y="560" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="575" text-anchor="middle" dominant-baseline="central">UC-12: Koordinasi Internal &amp; Notifikasi</text>
-
-  
-  <text class="t-zone" x="246" y="618" text-anchor="start" dominant-baseline="central">Aplikasi Android — Terkunci per organization_id</text>
-
-  <rect class="uc-focal" x="246" y="632" width="412" height="30" rx="15" />
-  <text class="t-uc" x="452" y="647" text-anchor="middle" dominant-baseline="central">UC-09: Input &amp; Kirim Laporan Lapangan</text>
+  <!-- Operational Zone -->
+  <text class="t-zone" x="210" y="380">Operasional Terisolasi per Scope &amp; Kategori Sensitif</text>
+  <rect class="uc-pill" x="210" y="394" width="446" height="28" rx="14" />
+  <text class="t-uc" x="433" y="408" text-anchor="middle">UC-05A: Kelola Data Anggaran (BUDGET — Bendahara / Admin)</text>
+  <rect class="uc-pill" x="210" y="430" width="446" height="28" rx="14" />
+  <text class="t-uc" x="433" y="444" text-anchor="middle">UC-05B: Kelola Data Penduduk (RESIDENT — PII Masking Otomatis)</text>
+  <rect class="uc-pill" x="210" y="466" width="446" height="28" rx="14" />
+  <text class="t-uc" x="433" y="480" text-anchor="middle">UC-06 &amp; UC-07: Bagi Tugas &amp; Update Progres (UNIT_TREE / OWN)</text>
+  <rect class="uc-pill" x="210" y="502" width="446" height="28" rx="14" />
+  <text class="t-uc" x="433" y="516" text-anchor="middle">UC-08 &amp; UC-11: Agenda Kegiatan &amp; Logistik (PIC Logistik / Koord.)</text>
+  <rect class="uc-focal" x="210" y="538" width="446" height="28" rx="14" />
+  <text class="t-uc" x="433" y="552" text-anchor="middle">UC-09 &amp; UC-10: Input &amp; Verifikasi Laporan Lapangan (Unit-Tree)</text>
+  <rect class="uc-pill" x="210" y="574" width="446" height="28" rx="14" />
+  <text class="t-uc" x="433" y="588" text-anchor="middle">UC-12: Komunikasi Internal Terfilter Unit-Tree</text>
 </svg>

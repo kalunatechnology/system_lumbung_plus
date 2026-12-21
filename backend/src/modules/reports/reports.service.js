@@ -1,22 +1,20 @@
 const prisma = require('../../config/prisma');
 const { AppError } = require('../../utils/errors');
 const { recordAuditLog } = require('../../utils/audit');
+const { buildScopeFilter, assertUnitAccess } = require('../../utils/accessControl');
 
 async function listReports(organizationId, user, { status, unitId, eventId } = {}) {
-  const where = {
-    organizationId,
-    ...(status ? { status } : {}),
-    ...(unitId ? { unitId } : {}),
-    ...(eventId ? { eventId } : {}),
-  };
-
-  // Operator hanya melihat laporan yang dibuatnya sendiri
-  if (user.roleCode === 'OPERATOR') {
-    where.userId = user.id;
-  }
+  if (unitId) assertUnitAccess(user, unitId);
+  const scopeFilter = buildScopeFilter(user, { ownerField: 'userId', unitField: 'unitId' });
 
   return prisma.fieldReport.findMany({
-    where,
+    where: {
+      organizationId,
+      ...scopeFilter,
+      ...(status ? { status } : {}),
+      ...(unitId ? { unitId } : {}),
+      ...(eventId ? { eventId } : {}),
+    },
     orderBy: { createdAt: 'desc' },
     include: {
       unit: { select: { id: true, code: true, name: true } },
@@ -28,6 +26,9 @@ async function listReports(organizationId, user, { status, unitId, eventId } = {
 }
 
 async function createReport(organizationId, user, payload) {
+  const targetUnitId = payload.unitId || user.unitId || null;
+  if (targetUnitId) assertUnitAccess(user, targetUnitId);
+
   if (payload.eventId) {
     const event = await prisma.event.findFirst({ where: { id: payload.eventId, organizationId } });
     if (!event) throw new AppError('Event tidak ditemukan di organisasi ini', 404);
@@ -36,7 +37,7 @@ async function createReport(organizationId, user, payload) {
   const report = await prisma.fieldReport.create({
     data: {
       organizationId,
-      unitId: payload.unitId || user.unitId || null,
+      unitId: targetUnitId,
       userId: user.id,
       eventId: payload.eventId || null,
       summary: payload.summary,
@@ -56,14 +57,12 @@ async function createReport(organizationId, user, payload) {
   return report;
 }
 
-/**
- * Sesuai BPMN: Operator memperbaiki laporan yang statusnya REVISION dan mengirim ulang -> SUBMITTED.
- */
 async function resubmitReport(organizationId, user, id, payload) {
   const existing = await prisma.fieldReport.findFirst({ where: { id, organizationId } });
   if (!existing) throw new AppError('Laporan lapangan tidak ditemukan', 404);
 
-  if (existing.userId !== user.id && user.roleCode !== 'SUPER_ADMIN') {
+  const isWildcard = Array.isArray(user.permissions) && user.permissions.includes('*');
+  if (existing.userId !== user.id && !isWildcard) {
     throw new AppError('Anda tidak berhak mengubah laporan ini', 403);
   }
   if (existing.status !== 'REVISION') {
@@ -90,12 +89,14 @@ async function resubmitReport(organizationId, user, id, payload) {
   return report;
 }
 
-/**
- * Sesuai BPMN: Koordinator memverifikasi laporan -> VALIDATED atau REVISION.
- */
-async function verifyReport(organizationId, verifierId, id, { decision, reviewNote }) {
-  const existing = await prisma.fieldReport.findFirst({ where: { id, organizationId } });
-  if (!existing) throw new AppError('Laporan lapangan tidak ditemukan', 404);
+async function verifyReport(organizationId, user, id, { decision, reviewNote }) {
+  const scopeFilter = buildScopeFilter(user, { ownerField: 'userId', unitField: 'unitId' });
+  const existing = await prisma.fieldReport.findFirst({
+    where: { id, organizationId, ...scopeFilter },
+  });
+  if (!existing) {
+    throw new AppError('Laporan lapangan tidak ditemukan atau berada di luar cakupan wilayah Anda', 404);
+  }
 
   if (existing.status === 'VALIDATED') {
     throw new AppError('Laporan ini sudah berstatus VALIDATED', 400);
@@ -109,14 +110,14 @@ async function verifyReport(organizationId, verifierId, id, { decision, reviewNo
     data: {
       status: decision,
       reviewNote: reviewNote || null,
-      verifiedBy: verifierId,
+      verifiedBy: user.id,
       verifiedAt: new Date(),
     },
   });
 
   await recordAuditLog({
     organizationId,
-    actorId: verifierId,
+    actorId: user.id,
     action: `VERIFY_FIELD_REPORT_${decision}`,
     entityName: 'field_reports',
     entityId: report.id,

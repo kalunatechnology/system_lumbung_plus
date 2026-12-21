@@ -20,18 +20,33 @@ const storage = multer.diskStorage({
   },
 });
 
+const { AppError } = require('../../utils/errors');
+
+const ALLOWED_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+]);
+
 const upload = multer({
   storage,
   limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB
+  fileFilter: (req, file, cb) => {
+    if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
+      return cb(new AppError('Tipe file tidak diizinkan. Hanya JPG, PNG, WEBP, atau PDF.', 400));
+    }
+    return cb(null, true);
+  },
 });
 
 const router = express.Router();
 
 router.use(authenticate, requireTenant);
 
-router.get('/', reportsController.listReports);
+router.get('/', requirePermission('reports:read', 'reports:read_own', 'reports:verify'), reportsController.listReports);
 router.post('/presign-upload', requirePermission('reports:create', 'reports:update_own'), validate(presignUploadSchema), reportsController.presignUpload);
-router.get('/presign-download', reportsController.presignDownload);
+router.get('/presign-download', requirePermission('reports:read', 'reports:read_own', 'reports:verify'), reportsController.presignDownload);
 router.post('/upload', requirePermission('reports:create', 'reports:update_own'), upload.single('file'), reportsController.uploadAttachment);
 router.post('/', requirePermission('reports:create'), validate(createReportSchema), reportsController.createReport);
 router.patch('/:id/resubmit', requirePermission('reports:update_own'), validate(reviseReportSchema), reportsController.resubmitReport);

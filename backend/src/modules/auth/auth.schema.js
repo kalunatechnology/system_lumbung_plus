@@ -10,4 +10,9 @@ const changePasswordSchema = z.object({
   newPassword: z.string().min(6, 'Password baru minimal 6 karakter'),
 });
 
-module.exports = { loginSchema, changePasswordSchema };
+const switchContextSchema = z.object({
+  roleId: z.string().uuid().optional(),
+  unitId: z.string().uuid().optional(),
+});
+
+module.exports = { loginSchema, changePasswordSchema, switchContextSchema };

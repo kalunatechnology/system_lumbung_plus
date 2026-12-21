@@ -1,0 +1,137 @@
+<svg viewBox="0 0 700 660" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    text { font-family: 'Google Sans Flex', var(--font-family, 'Google Sans', sans-serif); font-weight: 400; stroke: none; }
+    .t-role { font-size: 11.5px; fill: light-dark(#000000, #e0e0e0); }
+    .t-scr { font-size: 11px; fill: light-dark(#000000, #e0e0e0); }
+    .t-sub { font-size: 10px; fill: light-dark(#5f6368, #9aa0a6); }
+    .t-path { font-family: 'Google Sans Code', ui-monospace, monospace; font-size: 9.5px; font-style: italic; fill: light-dark(#5f6368, #9aa0a6); }
+    .role-pill { fill: light-dark(#e8e6e6, #2d2f33); stroke: #727676; stroke-width: 1; }
+    .role-focal { fill: light-dark(#dcf1ff, #192967); stroke: #3186ff; stroke-width: 1.25; }
+    .screen { fill: light-dark(#f2f0f0, #242528); stroke: #727676; stroke-width: 1; }
+    .screen-focal { fill: light-dark(#dcf1ff, #192967); stroke: #3186ff; stroke-width: 1.25; }
+    .sep { fill: none; stroke: #727676; stroke-width: 1; stroke-dasharray: 4 4; stroke-opacity: 0.7; }
+    .edge { fill: none; stroke: light-dark(#000000, #e0e0e0); stroke-width: 1.1; marker-end: url(#uif-caret); }
+  </style>
+  <defs>
+    <marker id="uif-caret" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 3 1.5 L 7.5 5 L 3 8.5" fill="none" stroke="#3186ff" stroke-width="1.3" />
+    </marker>
+  </defs>
+
+  <rect class="screen-focal" x="18" y="16" width="160" height="46" rx="23" />
+  <text class="t-role" x="98" y="33" text-anchor="middle">Login (/login)</text>
+  <text class="t-sub" x="98" y="49" text-anchor="middle">Web &amp; Android Parity</text>
+  <line class="edge" x1="178" y1="39" x2="214" y2="39" />
+  <rect class="role-focal" x="216" y="16" width="466" height="46" rx="16" />
+  <text class="t-role" x="449" y="33" text-anchor="middle">Dynamic Menu Guard (Web Sidebar &amp; Android Nav via permissions[])</text>
+  <text class="t-path" x="449" y="49" text-anchor="middle">Resolve organization_id, allowedUnitIds (path), allowPii &amp; Context Switch</text>
+
+  <line class="sep" x1="18" y1="80" x2="682" y2="80" />
+  <line class="sep" x1="18" y1="174" x2="682" y2="174" />
+  <line class="sep" x1="18" y1="268" x2="682" y2="268" />
+  <line class="sep" x1="18" y1="362" x2="682" y2="362" />
+  <line class="sep" x1="18" y1="456" x2="682" y2="456" />
+  <line class="sep" x1="18" y1="550" x2="682" y2="550" />
+
+  <!-- Platform Staff -->
+  <rect class="role-focal" x="18" y="102" width="132" height="50" rx="25" />
+  <text class="t-role" x="84" y="120" text-anchor="middle">Platform Staff</text>
+  <text class="t-sub" x="84" y="136" text-anchor="middle">Web &amp; Android</text>
+  <line class="edge" x1="150" y1="127" x2="174" y2="127" />
+  <rect class="screen-focal" x="176" y="102" width="154" height="50" rx="14" />
+  <text class="t-scr" x="253" y="120" text-anchor="middle">Tenant &amp; Onboarding</text>
+  <text class="t-path" x="253" y="136" text-anchor="middle">/dashboard/platform</text>
+  <line class="edge" x1="330" y1="127" x2="346" y2="127" />
+  <rect class="screen" x="348" y="102" width="154" height="50" rx="14" />
+  <text class="t-scr" x="425" y="120" text-anchor="middle">SaaS Plans &amp; Quota</text>
+  <text class="t-path" x="425" y="136" text-anchor="middle">/api/platform/plans</text>
+  <line class="edge" x1="502" y1="127" x2="518" y2="127" />
+  <rect class="screen" x="520" y="102" width="162" height="50" rx="14" />
+  <text class="t-scr" x="601" y="120" text-anchor="middle">Impersonate &amp; Audit</text>
+  <text class="t-path" x="601" y="136" text-anchor="middle">/api/platform/impersonate</text>
+
+  <!-- Super Admin / Admin Wilayah -->
+  <rect class="role-pill" x="18" y="196" width="132" height="50" rx="25" />
+  <text class="t-role" x="84" y="214" text-anchor="middle">Super Admin / Admin</text>
+  <text class="t-sub" x="84" y="230" text-anchor="middle">Web &amp; Android</text>
+  <line class="edge" x1="150" y1="221" x2="174" y2="221" />
+  <rect class="screen" x="176" y="196" width="154" height="50" rx="14" />
+  <text class="t-scr" x="253" y="214" text-anchor="middle">Unit-Tree &amp; User</text>
+  <text class="t-path" x="253" y="230" text-anchor="middle">/dashboard/organisasi</text>
+  <line class="edge" x1="330" y1="221" x2="346" y2="221" />
+  <rect class="screen-focal" x="348" y="196" width="154" height="50" rx="14" />
+  <text class="t-scr" x="425" y="214" text-anchor="middle">Role &amp; Permissions</text>
+  <text class="t-path" x="425" y="230" text-anchor="middle">scopeLevel · allowPii</text>
+  <line class="edge" x1="502" y1="221" x2="518" y2="221" />
+  <rect class="screen" x="520" y="196" width="162" height="50" rx="14" />
+  <text class="t-scr" x="601" y="214" text-anchor="middle">Audit Organisasi</text>
+  <text class="t-path" x="601" y="230" text-anchor="middle">/dashboard/laporan</text>
+
+  <!-- Bendahara / Logistik / Verifier -->
+  <rect class="role-pill" x="18" y="290" width="132" height="50" rx="25" />
+  <text class="t-role" x="84" y="308" text-anchor="middle">Role Spesialis</text>
+  <text class="t-sub" x="84" y="324" text-anchor="middle">Web &amp; Android</text>
+  <line class="edge" x1="150" y1="315" x2="174" y2="315" />
+  <rect class="screen" x="176" y="290" width="154" height="50" rx="14" />
+  <text class="t-scr" x="253" y="308" text-anchor="middle">Anggaran (BUDGET)</text>
+  <text class="t-path" x="253" y="324" text-anchor="middle">/dashboard/anggaran</text>
+  <line class="edge" x1="330" y1="315" x2="346" y2="315" />
+  <rect class="screen" x="348" y="290" width="154" height="50" rx="14" />
+  <text class="t-scr" x="425" y="308" text-anchor="middle">Logistik (UNIT_TREE)</text>
+  <text class="t-path" x="425" y="324" text-anchor="middle">/dashboard/sumber-daya</text>
+  <line class="edge" x1="502" y1="315" x2="518" y2="315" />
+  <rect class="screen" x="520" y="290" width="162" height="50" rx="14" />
+  <text class="t-scr" x="601" y="308" text-anchor="middle">Penduduk (RESIDENT)</text>
+  <text class="t-path" x="601" y="324" text-anchor="middle">/dashboard/database-bank</text>
+
+  <!-- Manajemen / Auditor / Donor -->
+  <rect class="role-pill" x="18" y="384" width="132" height="50" rx="25" />
+  <text class="t-role" x="84" y="402" text-anchor="middle">Manajemen / Eksternal</text>
+  <text class="t-sub" x="84" y="418" text-anchor="middle">Web &amp; Android (No PII)</text>
+  <line class="edge" x1="150" y1="409" x2="174" y2="409" />
+  <rect class="screen-focal" x="176" y="384" width="154" height="50" rx="14" />
+  <text class="t-scr" x="253" y="402" text-anchor="middle">Dashboard KPI</text>
+  <text class="t-path" x="253" y="418" text-anchor="middle">/dashboard</text>
+  <line class="edge" x1="330" y1="409" x2="346" y2="409" />
+  <rect class="screen" x="348" y="384" width="154" height="50" rx="14" />
+  <text class="t-scr" x="425" y="402" text-anchor="middle">Anggaran (Read)</text>
+  <text class="t-path" x="425" y="418" text-anchor="middle">/dashboard/anggaran</text>
+  <line class="edge" x1="502" y1="409" x2="518" y2="409" />
+  <rect class="screen" x="520" y="384" width="162" height="50" rx="14" />
+  <text class="t-scr" x="601" y="402" text-anchor="middle">Ekspor (PII Masked)</text>
+  <text class="t-path" x="601" y="418" text-anchor="middle">/dashboard/laporan</text>
+
+  <!-- Koordinator Wilayah -->
+  <rect class="role-pill" x="18" y="478" width="132" height="50" rx="25" />
+  <text class="t-role" x="84" y="496" text-anchor="middle">Koordinator Wilayah</text>
+  <text class="t-sub" x="84" y="512" text-anchor="middle">UNIT_TREE · Web+App</text>
+  <line class="edge" x1="150" y1="503" x2="174" y2="503" />
+  <rect class="screen" x="176" y="478" width="154" height="50" rx="14" />
+  <text class="t-scr" x="253" y="496" text-anchor="middle">Tim &amp; Tugas Wilayah</text>
+  <text class="t-path" x="253" y="512" text-anchor="middle">/dashboard/tim</text>
+  <line class="edge" x1="330" y1="503" x2="346" y2="503" />
+  <rect class="screen-focal" x="348" y="478" width="154" height="50" rx="14" />
+  <text class="t-scr" x="425" y="496" text-anchor="middle">Verifikasi Laporan</text>
+  <text class="t-path" x="425" y="512" text-anchor="middle">/dashboard/laporan</text>
+  <line class="edge" x1="502" y1="503" x2="518" y2="503" />
+  <rect class="screen" x="520" y="478" width="162" height="50" rx="14" />
+  <text class="t-scr" x="601" y="496" text-anchor="middle">Logistik Wilayah</text>
+  <text class="t-path" x="601" y="512" text-anchor="middle">/dashboard/logistik</text>
+
+  <!-- Operator -->
+  <rect class="role-pill" x="18" y="572" width="132" height="50" rx="25" />
+  <text class="t-role" x="84" y="590" text-anchor="middle">Operator</text>
+  <text class="t-sub" x="84" y="606" text-anchor="middle">OWN · Web &amp; App</text>
+  <line class="edge" x1="150" y1="597" x2="174" y2="597" />
+  <rect class="screen" x="176" y="572" width="154" height="50" rx="14" />
+  <text class="t-scr" x="253" y="590" text-anchor="middle">Dasbor Tugas Saya</text>
+  <text class="t-path" x="253" y="606" text-anchor="middle">/dashboard</text>
+  <line class="edge" x1="330" y1="597" x2="346" y2="597" />
+  <rect class="screen" x="348" y="572" width="154" height="50" rx="14" />
+  <text class="t-scr" x="425" y="590" text-anchor="middle">Database Penduduk</text>
+  <text class="t-path" x="425" y="606" text-anchor="middle">/dashboard/database-bank</text>
+  <line class="edge" x1="502" y1="597" x2="518" y2="597" />
+  <rect class="screen-focal" x="520" y="572" width="162" height="50" rx="14" />
+  <text class="t-scr" x="601" y="590" text-anchor="middle">Kirim &amp; Revisi Laporan</text>
+  <text class="t-path" x="601" y="606" text-anchor="middle">/dashboard/laporan</text>
+</svg>

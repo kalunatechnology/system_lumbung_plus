@@ -8,7 +8,7 @@ const router = express.Router();
 
 router.use(authenticate, requireTenant);
 
-router.get('/', commController.list);
+router.get('/', requirePermission('communications:read', 'communications:create'), commController.list);
 router.post('/', requirePermission('communications:create'), validate(createCommunicationSchema), commController.create);
 
 module.exports = router;

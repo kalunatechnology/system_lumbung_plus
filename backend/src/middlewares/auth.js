@@ -4,8 +4,23 @@ const prisma = require('../config/prisma');
 const { runWithTenantContext } = require('../config/tenantContext');
 const { AppError } = require('../utils/errors');
 
+const SCOPE_RANK = { ORG: 4, UNIT_TREE: 3, UNIT: 2, OWN: 1 };
+
+function pickWidestScope(scopes) {
+  let best = 'OWN';
+  let bestRank = 0;
+  for (const s of scopes) {
+    const rank = SCOPE_RANK[s] || 0;
+    if (rank > bestRank) {
+      bestRank = rank;
+      best = s;
+    }
+  }
+  return best;
+}
+
 /**
- * Verifikasi JWT dan memuat konteks user + isolasi tenant (organizationId).
+ * Verifikasi JWT, validasi expiry & impersonation, lalu resolve multi-role, unit-tree & PII access.
  */
 async function authenticate(req, res, next) {
   try {
@@ -17,12 +32,30 @@ async function authenticate(req, res, next) {
     const token = authHeader.slice(7).trim();
     const decoded = jwt.verify(token, env.jwtSecret);
 
+    let impersonatorId = null;
+    let impersonationSessionId = null;
+
+    if (decoded.impersonationSessionId) {
+      const session = await prisma.impersonationSession.findUnique({
+        where: { id: decoded.impersonationSessionId },
+      });
+      if (!session || session.endedAt !== null || session.expiresAt <= new Date()) {
+        throw new AppError('Sesi impersonation tidak valid atau sudah berakhir', 401);
+      }
+      impersonatorId = session.platformUserId;
+      impersonationSessionId = session.id;
+    }
+
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
       include: {
-        role: true,
         organization: true,
-        unit: true,
+        userRoles: {
+          include: { role: true },
+        },
+        userUnitScopes: {
+          include: { unit: true, role: true },
+        },
       },
     });
 
@@ -30,28 +63,127 @@ async function authenticate(req, res, next) {
       throw new AppError('Akun tidak ditemukan atau tidak aktif', 401);
     }
 
-    if (!user.isPlatformOwner && user.organization?.status === 'SUSPENDED') {
+    if (user.expiresAt && user.expiresAt <= new Date()) {
+      throw new AppError('Masa berlaku akun Anda telah berakhir', 401);
+    }
+
+    if (user.platformRole === 'NONE' && user.organization?.status === 'SUSPENDED') {
       throw new AppError('Organisasi Anda sedang dinonaktifkan (SUSPENDED)', 403);
     }
 
-    const permissions = Array.isArray(user.role?.permissions) ? user.role.permissions : [];
+    const now = new Date();
+    const validUserRoles = (user.userRoles || []).filter(
+      (ur) => !ur.expiresAt || ur.expiresAt > now
+    );
+
+    const requestedRoleId =
+      req.headers['x-active-role-id'] || decoded.activeRoleId || null;
+
+    const activeUserRoles = requestedRoleId
+      ? validUserRoles.filter((ur) => ur.roleId === requestedRoleId)
+      : validUserRoles;
+
+    if (requestedRoleId && activeUserRoles.length === 0) {
+      throw new AppError('Role aktif yang diminta tidak dimiliki oleh user ini', 403);
+    }
+
+    const permissionSet = new Set();
+    const scopesToEvaluate = [];
+    let allowPii = false;
+
+    for (const ur of activeUserRoles) {
+      const perms = Array.isArray(ur.role?.permissions) ? ur.role.permissions : [];
+      for (const p of perms) permissionSet.add(p);
+      scopesToEvaluate.push(ur.scopeOverride || ur.role?.scopeLevel || 'OWN');
+      if (ur.role?.allowPii) allowPii = true;
+    }
+
+    const effectiveScopeLevel =
+      activeUserRoles.length > 0 ? pickWidestScope(scopesToEvaluate) : 'OWN';
+
+    // Hitung allowedUnitIds dari userUnitScopes + materialized path
+    const requestedUnitId = decoded.activeUnitId || null;
+    const relevantScopes = (user.userUnitScopes || []).filter((us) => {
+      if (requestedUnitId && us.unitId !== requestedUnitId) return false;
+      if (requestedRoleId && us.roleId && us.roleId !== requestedRoleId) return false;
+      return true;
+    });
+
+    const allowedUnitSet = new Set();
+    if (user.organizationId && relevantScopes.length > 0) {
+      const treePrefixes = [];
+      for (const us of relevantScopes) {
+        if (us.unit?.id) allowedUnitSet.add(us.unit.id);
+        if (
+          (us.includeChildren || effectiveScopeLevel === 'UNIT_TREE') &&
+          us.unit?.path
+        ) {
+          treePrefixes.push(us.unit.path);
+        }
+      }
+
+      if (treePrefixes.length > 0) {
+        const orgUnits = await prisma.orgUnit.findMany({
+          where: { organizationId: user.organizationId },
+          select: { id: true, path: true },
+        });
+        for (const u of orgUnits) {
+          if (treePrefixes.some((prefix) => u.path.startsWith(prefix))) {
+            allowedUnitSet.add(u.id);
+          }
+        }
+      }
+    }
+
+    const primaryRole =
+      activeUserRoles.find((ur) => ur.isPrimary)?.role || activeUserRoles[0]?.role || null;
+    const primaryUnit =
+      relevantScopes.find((us) => us.isPrimary)?.unit || relevantScopes[0]?.unit || null;
 
     req.user = {
       id: user.id,
       email: user.email,
       fullName: user.fullName,
-      isPlatformOwner: user.isPlatformOwner,
+      platformRole: user.platformRole,
+      isPlatformOwner: user.platformRole === 'PLATFORM_OWNER',
       organizationId: user.organizationId,
-      unitId: user.unitId,
-      roleId: user.roleId,
-      roleCode: user.role?.code || null,
-      permissions,
+      roleId: primaryRole?.id || null,
+      roleCode:
+        primaryRole?.code ||
+        (user.platformRole !== 'NONE' ? user.platformRole : null),
+      unitId: primaryUnit?.id || null,
+      roles: validUserRoles.map((ur) => ({
+        id: ur.role.id,
+        code: ur.role.code,
+        name: ur.role.name,
+        scopeLevel: ur.scopeOverride || ur.role.scopeLevel,
+        allowPii: ur.role.allowPii,
+        isExternal: ur.role.isExternal,
+        isPrimary: ur.isPrimary,
+      })),
+      unitScopes: (user.userUnitScopes || []).map((us) => ({
+        unitId: us.unitId,
+        unitCode: us.unit?.code,
+        unitName: us.unit?.name,
+        unitPath: us.unit?.path,
+        roleId: us.roleId,
+        includeChildren: us.includeChildren,
+        isPrimary: us.isPrimary,
+      })),
+      permissions: Array.from(permissionSet),
+      effectiveScopeLevel,
+      allowedUnitIds: Array.from(allowedUnitSet),
+      allowPii,
+      impersonatorId,
+      impersonationSessionId,
     };
 
     return runWithTenantContext(
       {
         organizationId: req.user.organizationId,
-        isPlatformOwner: req.user.isPlatformOwner,
+        platformRole: req.user.platformRole,
+        impersonatorId,
+        impersonationSessionId,
       },
       () => next()
     );
@@ -63,32 +195,28 @@ async function authenticate(req, res, next) {
   }
 }
 
-/**
- * Khusus Platform Owner (lintas tenant / /platform/*).
- */
-function requirePlatformOwner(req, res, next) {
-  if (!req.user?.isPlatformOwner) {
-    return next(new AppError('Akses ditolak: khusus Platform Owner', 403));
-  }
-  return next();
+function requirePlatformRoles(...allowedPlatformRoles) {
+  return (req, res, next) => {
+    if (
+      !req.user?.platformRole ||
+      req.user.platformRole === 'NONE' ||
+      !allowedPlatformRoles.includes(req.user.platformRole)
+    ) {
+      return next(new AppError('Akses ditolak: role platform tidak mencukupi', 403));
+    }
+    return next();
+  };
 }
 
-/**
- * Memastikan request terikat ke satu tenant (organization_id).
- */
+const requirePlatformOwner = requirePlatformRoles('PLATFORM_OWNER');
+
 function requireTenant(req, res, next) {
-  if (req.user?.isPlatformOwner && !req.user?.organizationId) {
+  if (!req.user?.organizationId) {
     return next(new AppError('Endpoint ini khusus pengguna tenant (membutuhkan organization_id)', 403));
   }
-  if (!req.user?.organizationId) {
-    return next(new AppError('Konteks organisasi (tenant) tidak ditemukan', 403));
-  }
   return next();
 }
 
-/**
- * Cek izin RBAC berbasis permission string atau wildcard '*'.
- */
 function requirePermission(...requiredPermissions) {
   return (req, res, next) => {
     const perms = req.user?.permissions || [];
@@ -103,22 +231,10 @@ function requirePermission(...requiredPermissions) {
   };
 }
 
-/**
- * Cek role code secara eksplisit.
- */
-function requireRoles(...allowedRoles) {
-  return (req, res, next) => {
-    if (!req.user?.roleCode || !allowedRoles.includes(req.user.roleCode)) {
-      return next(new AppError('Role Anda tidak diizinkan mengakses resource ini', 403));
-    }
-    return next();
-  };
-}
-
 module.exports = {
   authenticate,
+  requirePlatformRoles,
   requirePlatformOwner,
   requireTenant,
   requirePermission,
-  requireRoles,
 };

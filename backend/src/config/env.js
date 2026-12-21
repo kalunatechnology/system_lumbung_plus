@@ -1,11 +1,18 @@
 require('dotenv').config();
 
+const nodeEnv = process.env.NODE_ENV || 'development';
+const jwtSecret = process.env.JWT_SECRET || '';
+
+if (nodeEnv === 'production' && (!jwtSecret || jwtSecret.length < 32)) {
+  throw new Error('JWT_SECRET wajib diisi minimal 32 karakter saat NODE_ENV=production');
+}
+
 const env = {
   port: Number(process.env.PORT) || 4000,
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   corsOrigin: process.env.CORS_ORIGIN || '*',
-  jwtSecret: process.env.JWT_SECRET || 'dev-secret-change-in-production',
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  jwtSecret: jwtSecret || 'dev-secret-change-in-production',
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '30d',
   storageDriver: (process.env.STORAGE_DRIVER || 'local').toLowerCase(),
   uploadDir: process.env.UPLOAD_DIR || 'uploads',
   baseUrl: process.env.BASE_URL || 'http://localhost:4000',

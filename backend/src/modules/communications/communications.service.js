@@ -1,13 +1,17 @@
 const prisma = require('../../config/prisma');
 const { AppError } = require('../../utils/errors');
 const { recordAuditLog } = require('../../utils/audit');
+const { assertUnitAccess } = require('../../utils/accessControl');
 
 async function listCommunications(organizationId, user) {
   const where = { organizationId };
 
-  // Jika Operator, tampilkan pengumuman global org (targetUnitId null) atau khusus unitnya
-  if (user.roleCode === 'OPERATOR' && user.unitId) {
-    where.OR = [{ targetUnitId: null }, { targetUnitId: user.unitId }];
+  if (user.effectiveScopeLevel !== 'ORG') {
+    const allowed = Array.isArray(user.allowedUnitIds) ? user.allowedUnitIds : [];
+    where.OR = [
+      { targetUnitId: null },
+      ...(allowed.length > 0 ? [{ targetUnitId: { in: allowed } }] : []),
+    ];
   }
 
   return prisma.communication.findMany({
@@ -20,8 +24,9 @@ async function listCommunications(organizationId, user) {
   });
 }
 
-async function createCommunication(organizationId, senderId, payload) {
+async function createCommunication(organizationId, user, payload) {
   if (payload.targetUnitId) {
+    assertUnitAccess(user, payload.targetUnitId);
     const unit = await prisma.orgUnit.findFirst({ where: { id: payload.targetUnitId, organizationId } });
     if (!unit) throw new AppError('Unit tujuan tidak ditemukan di organisasi ini', 404);
   }
@@ -29,7 +34,7 @@ async function createCommunication(organizationId, senderId, payload) {
   const comm = await prisma.communication.create({
     data: {
       organizationId,
-      senderId,
+      senderId: user.id,
       targetUnitId: payload.targetUnitId || null,
       title: payload.title,
       message: payload.message,
@@ -38,7 +43,7 @@ async function createCommunication(organizationId, senderId, payload) {
 
   await recordAuditLog({
     organizationId,
-    actorId: senderId,
+    actorId: user.id,
     action: 'CREATE_COMMUNICATION',
     entityName: 'communications',
     entityId: comm.id,
