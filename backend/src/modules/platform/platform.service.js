@@ -48,7 +48,7 @@ const DEFAULT_TENANT_ROLES = [
     isSystem: true,
     isExternal: false,
     allowPii: true,
-    permissions: ['units:read', 'users:manage', 'events:manage', 'resources:manage', 'resident:read', 'dashboard:read'],
+    permissions: ['units:read', 'units:manage', 'users:read', 'users:manage', 'roles:read', 'tasks:read', 'events:read', 'events:manage', 'resources:read', 'resources:manage', 'resident:read', 'dashboard:read'],
   },
   {
     code: 'BENDAHARA',

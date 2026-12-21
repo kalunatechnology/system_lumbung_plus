@@ -82,6 +82,8 @@ const DEFAULT_ROLES = [
       'units:manage',
       'users:read',
       'users:manage',
+      'roles:read',
+      'tasks:read',
       'events:read',
       'events:manage',
       'resources:read',
