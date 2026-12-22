@@ -1,5 +1,9 @@
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
+const {
+  DEFAULT_ROLES_V3: DEFAULT_ROLES,
+  LEGACY_ROLE_MIGRATION,
+} = require('../src/config/roles.v3.config');
 
 const prisma = new PrismaClient();
 
@@ -33,171 +37,6 @@ const SUBSCRIPTION_PLANS = [
   },
 ];
 
-const DEFAULT_ROLES = [
-  {
-    code: 'SUPER_ADMIN',
-    name: 'Super Admin',
-    scopeLevel: 'ORG',
-    isSystem: true,
-    isExternal: false,
-    allowPii: true,
-    permissions: ['*'],
-  },
-  {
-    code: 'ADMINISTRATOR',
-    name: 'Administrator',
-    scopeLevel: 'ORG',
-    isSystem: true,
-    isExternal: false,
-    allowPii: true,
-    permissions: [
-      'units:read',
-      'units:manage',
-      'users:read',
-      'users:manage',
-      'roles:read',
-      'data:read',
-      'data:manage',
-      'budget:read',
-      'budget:manage',
-      'resident:read',
-      'resident:manage',
-      'events:read',
-      'events:manage',
-      'resources:read',
-      'resources:manage',
-      'reports:read',
-      'dashboard:read',
-    ],
-  },
-  {
-    code: 'ADMIN_WILAYAH',
-    name: 'Admin Wilayah',
-    scopeLevel: 'UNIT_TREE',
-    isSystem: true,
-    isExternal: false,
-    allowPii: true,
-    permissions: [
-      'units:read',
-      'units:manage',
-      'users:read',
-      'users:manage',
-      'roles:read',
-      'tasks:read',
-      'events:read',
-      'events:manage',
-      'resources:read',
-      'resources:manage',
-      'resident:read',
-      'dashboard:read',
-    ],
-  },
-  {
-    code: 'BENDAHARA',
-    name: 'Bendahara',
-    scopeLevel: 'ORG',
-    isSystem: true,
-    isExternal: false,
-    allowPii: false,
-    permissions: ['budget:read', 'budget:manage', 'dashboard:read', 'analytics:read'],
-  },
-  {
-    code: 'PIC_LOGISTIK',
-    name: 'PIC Logistik',
-    scopeLevel: 'UNIT_TREE',
-    isSystem: true,
-    isExternal: false,
-    allowPii: false,
-    permissions: ['resources:read', 'resources:manage', 'events:read', 'dashboard:read'],
-  },
-  {
-    code: 'DATA_VERIFIER',
-    name: 'Verifikator Data',
-    scopeLevel: 'UNIT_TREE',
-    isSystem: true,
-    isExternal: false,
-    allowPii: true,
-    permissions: ['resident:read', 'resident:manage', 'resident:verify', 'dashboard:read'],
-  },
-  {
-    code: 'MANAJEMEN',
-    name: 'Manajemen',
-    scopeLevel: 'ORG',
-    isSystem: true,
-    isExternal: false,
-    allowPii: false,
-    permissions: [
-      'dashboard:read',
-      'analytics:read',
-      'analytics:export',
-      'budget:read',
-      'reports:read',
-      'communications:read',
-      'communications:create',
-    ],
-  },
-  {
-    code: 'KOORDINATOR_WILAYAH',
-    name: 'Koordinator Wilayah',
-    scopeLevel: 'UNIT_TREE',
-    isSystem: true,
-    isExternal: false,
-    allowPii: true,
-    permissions: [
-      'dashboard:read',
-      'units:read',
-      'users:read',
-      'resident:read',
-      'tasks:read',
-      'tasks:manage',
-      'events:read',
-      'events:manage',
-      'resources:read',
-      'resources:manage',
-      'reports:read',
-      'reports:verify',
-      'communications:read',
-      'communications:create',
-    ],
-  },
-  {
-    code: 'OPERATOR',
-    name: 'Operator',
-    scopeLevel: 'OWN',
-    isSystem: true,
-    isExternal: false,
-    allowPii: true,
-    permissions: [
-      'dashboard:read',
-      'resident:read',
-      'tasks:read_own',
-      'tasks:update_own',
-      'reports:create',
-      'reports:read_own',
-      'reports:update_own',
-      'communications:read',
-    ],
-  },
-  {
-    code: 'AUDITOR',
-    name: 'Auditor Eksternal',
-    scopeLevel: 'ORG',
-    isSystem: true,
-    isExternal: true,
-    allowPii: false,
-    permissions: ['dashboard:read', 'analytics:read', 'budget:read', 'reports:read', 'audit:read'],
-  },
-  {
-    code: 'DONOR',
-    name: 'Donor / Mitra',
-    scopeLevel: 'ORG',
-    isSystem: true,
-    isExternal: true,
-    allowPii: false,
-    permissions: ['dashboard:read', 'analytics:read'],
-  },
-];
-
 async function upsertRolesForOrg(organizationId) {
   const roleMap = {};
   for (const r of DEFAULT_ROLES) {
@@ -226,7 +65,63 @@ async function upsertRolesForOrg(organizationId) {
     });
     roleMap[r.code] = role;
   }
+  await migrateLegacyRoles(organizationId, roleMap);
   return roleMap;
+}
+
+/**
+ * Pindahkan user dari role lama (sudah digabung) ke role baru, lalu hapus role lama.
+ * Idempoten & aman: tidak ada user yang kehilangan akses; role baru dipakai sesuai LEGACY_ROLE_MIGRATION.
+ */
+async function migrateLegacyRoles(organizationId, roleMap) {
+  for (const [legacyCode, newCode] of Object.entries(LEGACY_ROLE_MIGRATION)) {
+    const legacy = await prisma.role.findFirst({ where: { organizationId, code: legacyCode } });
+    if (!legacy) continue;
+    const target = roleMap[newCode];
+    if (!target) continue;
+
+    const legacyUserRoles = await prisma.userRole.findMany({ where: { roleId: legacy.id } });
+    for (const ur of legacyUserRoles) {
+      const dup = await prisma.userRole.findFirst({ where: { userId: ur.userId, roleId: target.id } });
+      if (dup) {
+        if (ur.isPrimary && !dup.isPrimary) {
+          await prisma.userRole.update({
+            where: { userId_roleId: { userId: ur.userId, roleId: target.id } },
+            data: { isPrimary: true },
+          });
+        }
+        await prisma.userRole.delete({
+          where: { userId_roleId: { userId: ur.userId, roleId: legacy.id } },
+        });
+      } else {
+        await prisma.userRole.update({
+          where: { userId_roleId: { userId: ur.userId, roleId: legacy.id } },
+          data: { roleId: target.id },
+        });
+      }
+    }
+    const legacyScopes = await prisma.userUnitScope.findMany({ where: { roleId: legacy.id } });
+    for (const sc of legacyScopes) {
+      const dupScope = await prisma.userUnitScope.findFirst({
+        where: { userId: sc.userId, unitId: sc.unitId, roleId: target.id },
+      });
+      if (dupScope) {
+        if (sc.isPrimary && !dupScope.isPrimary) {
+          await prisma.userUnitScope.update({
+            where: { id: dupScope.id },
+            data: { isPrimary: true },
+          });
+        }
+        await prisma.userUnitScope.delete({ where: { id: sc.id } });
+      } else {
+        await prisma.userUnitScope.update({
+          where: { id: sc.id },
+          data: { roleId: target.id },
+        });
+      }
+    }
+    await prisma.role.delete({ where: { id: legacy.id } });
+  }
 }
 
 async function assignUserAccess({ organizationId, userId, roleId, unitId, includeChildren = true }) {
@@ -381,16 +276,22 @@ async function main() {
     },
   });
 
-  // Users Organisasi 1 (seluruh role V2)
+  // Users Organisasi 1 (seluruh role kampanye V3)
   const org1UsersDef = [
     { email: 'superadmin@demo.lumbungplus.id', fullName: 'Rendra Wijaya', roleCode: 'SUPER_ADMIN', unitId: unitPusat.id },
-    { email: 'admin@demo.lumbungplus.id', fullName: 'Ayu Lestari', roleCode: 'ADMINISTRATOR', unitId: unitPusat.id },
+    { email: 'director@demo.lumbungplus.id', fullName: 'Haryo Wibowo', roleCode: 'CAMPAIGN_DIRECTOR', unitId: unitPusat.id },
+    { email: 'manager@demo.lumbungplus.id', fullName: 'Nadia Kusuma', roleCode: 'CAMPAIGN_MANAGER', unitId: unitPusat.id },
     { email: 'adminwilayah@demo.lumbungplus.id', fullName: 'Rizky Maulana', roleCode: 'ADMIN_WILAYAH', unitId: unitJabar.id },
-    { email: 'bendahara@demo.lumbungplus.id', fullName: 'Siti Rahmawati', roleCode: 'BENDAHARA', unitId: unitPusat.id },
-    { email: 'logistik@demo.lumbungplus.id', fullName: 'Hendra Gunawan', roleCode: 'PIC_LOGISTIK', unitId: unitJabar.id },
-    { email: 'verifier@demo.lumbungplus.id', fullName: 'Dewi Anggraini', roleCode: 'DATA_VERIFIER', unitId: unitJabar.id },
+    { email: 'bendahara@demo.lumbungplus.id', fullName: 'Siti Rahmawati (Maker)', roleCode: 'BENDAHARA_WILAYAH', unitId: unitPusat.id },
+    { email: 'financeapprover@demo.lumbungplus.id', fullName: 'Agus Santosa (Approver)', roleCode: 'FINANCE_APPROVER', unitId: unitPusat.id },
     { email: 'manajemen@demo.lumbungplus.id', fullName: 'Dimas Putra', roleCode: 'MANAJEMEN', unitId: unitPusat.id },
     { email: 'koordinator@demo.lumbungplus.id', fullName: 'Nadia Permata', roleCode: 'KOORDINATOR_WILAYAH', unitId: unitJabar.id },
+    { email: 'sekretariswilayah@demo.lumbungplus.id', fullName: 'Ratna Sari (Sek. Wilayah)', roleCode: 'SEKRETARIS_WILAYAH', unitId: unitJabar.id },
+    { email: 'bendaharawilayah@demo.lumbungplus.id', fullName: 'Bambang Wijaya (Bend. Wilayah)', roleCode: 'BENDAHARA_WILAYAH', unitId: unitJabar.id },
+    { email: 'unitcoord@demo.lumbungplus.id', fullName: 'Bagus Saputra', roleCode: 'KOORDINATOR_WILAYAH', unitId: unitBandung.id },
+    { email: 'sekretarisunit@demo.lumbungplus.id', fullName: 'Lina Marlina (Sek. Unit)', roleCode: 'SEKRETARIS_WILAYAH', unitId: unitBandung.id },
+    { email: 'bendaharaunit@demo.lumbungplus.id', fullName: 'Dodi Kurniawan (Bend. Unit)', roleCode: 'BENDAHARA_WILAYAH', unitId: unitBandung.id },
+    { email: 'supervisor@demo.lumbungplus.id', fullName: 'Dian Pratiwi (Supervisor)', roleCode: 'FIELD_SUPERVISOR', unitId: unitJabar.id },
     { email: 'operator@demo.lumbungplus.id', fullName: 'Fajar Pratama', roleCode: 'OPERATOR', unitId: unitBandung.id },
     { email: 'auditor@demo.lumbungplus.id', fullName: 'Budi Santoso (Auditor)', roleCode: 'AUDITOR', unitId: unitPusat.id },
     { email: 'donor@demo.lumbungplus.id', fullName: 'Mitra Nusantara (Donor)', roleCode: 'DONOR', unitId: unitPusat.id },
@@ -419,7 +320,7 @@ async function main() {
     org1Users[u.email] = user;
   }
 
-  // Contoh User Multi-Role & Multi-Unit (Koordinator Wilayah di Jabar & Jateng + PIC Logistik)
+  // Contoh User Multi-Role & Multi-Unit (Koordinator di Jabar & Jateng + Sekretaris)
   const multiUser = await prisma.user.upsert({
     where: { email: 'multirole@demo.lumbungplus.id' },
     update: { fullName: 'Arif Hidayat (Multi-Role)', organizationId: org1.id, isActive: true },
@@ -439,12 +340,12 @@ async function main() {
     unitId: unitJabar.id,
   });
   await prisma.userRole.upsert({
-    where: { userId_roleId: { userId: multiUser.id, roleId: org1Roles.PIC_LOGISTIK.id } },
+    where: { userId_roleId: { userId: multiUser.id, roleId: org1Roles.SEKRETARIS_WILAYAH.id } },
     update: {},
     create: {
       organizationId: org1.id,
       userId: multiUser.id,
-      roleId: org1Roles.PIC_LOGISTIK.id,
+      roleId: org1Roles.SEKRETARIS_WILAYAH.id,
       isPrimary: false,
     },
   });
@@ -797,7 +698,104 @@ async function main() {
     });
   }
 
-  console.log('Seed V2 selesai (3 plan SaaS, 3 akun Platform, 2 organisasi, 11 role V2). Password default: Password123!');
+  // Seed Data Kampanye V3 Org 1 (idempoten)
+  const existingCampaigns = await prisma.campaign.count({ where: { organizationId: org1.id } });
+  if (existingCampaigns === 0) {
+    const managerUser = org1Users['manager@demo.lumbungplus.id'];
+    const campaign = await prisma.campaign.create({
+      data: {
+        organizationId: org1.id,
+        code: 'KMP-2026-JABAR',
+        name: 'Kampanye Terpadu Jawa Barat & Jawa Tengah 2026',
+        description: 'Operasi kampanye 12 tahap terkoordinasi lintas posko wilayah.',
+        status: 'EXECUTION',
+        startDate: new Date(Date.now() - 86400000 * 7),
+        endDate: new Date(Date.now() + 86400000 * 60),
+        totalBudget: BigInt(1500000000),
+        createdBy: managerUser.id,
+      },
+    });
+
+    const regJabar = await prisma.campaignRegion.create({
+      data: {
+        organizationId: org1.id,
+        campaignId: campaign.id,
+        unitId: unitJabar.id,
+        coordinatorId: koordinatorUser.id,
+        geoCode: '32',
+        geoName: 'Provinsi Jawa Barat',
+        allocatedBudget: BigInt(850000000),
+        status: 'ACTIVE',
+      },
+    });
+
+    await prisma.campaignTarget.createMany({
+      data: [
+        {
+          organizationId: org1.id,
+          campaignId: campaign.id,
+          level: 'CAMPAIGN',
+          metricName: 'Kontak Pemilih Terverifikasi',
+          targetValue: 50000,
+          achievedValue: 18400,
+          unitLabel: 'orang',
+        },
+        {
+          organizationId: org1.id,
+          campaignId: campaign.id,
+          campaignRegionId: regJabar.id,
+          unitId: unitJabar.id,
+          level: 'REGION',
+          metricName: 'Kontak Pemilih Jabar',
+          targetValue: 30000,
+          achievedValue: 12100,
+          unitLabel: 'orang',
+        },
+      ],
+    });
+
+    const act1 = await prisma.campaignActivity.create({
+      data: {
+        organizationId: org1.id,
+        campaignId: campaign.id,
+        campaignRegionId: regJabar.id,
+        unitId: unitBandung.id,
+        picUserId: koordinatorUser.id,
+        title: 'Sosialisasi Door-to-Door Kec. Coblong',
+        location: 'Kec. Coblong, Kota Bandung',
+        scheduledAt: new Date(Date.now() + 86400000 * 2),
+        status: 'APPROVED',
+        notes: 'Aktivitas sudah disetujui, petugas dapat melakukan check-in.',
+      },
+    });
+
+    await prisma.issueIncident.create({
+      data: {
+        organizationId: org1.id,
+        campaignId: campaign.id,
+        activityId: act1.id,
+        unitId: unitBandung.id,
+        reportedBy: operatorUser.id,
+        title: 'Keterlambatan Pengiriman Spanduk Posko RW 05',
+        description: 'Armada distribusi tertahan hujan deras di jalur utara.',
+        severity: 'MEDIUM',
+        status: 'OPEN',
+      },
+    });
+
+    await prisma.approval.create({
+      data: {
+        organizationId: org1.id,
+        entityType: 'CAMPAIGN_PLAN',
+        entityId: campaign.id,
+        requesterId: managerUser.id,
+        status: 'PENDING',
+        notes: 'Mohon persetujuan adendum pagu wilayah Jawa Barat sebesar Rp 100.000.000.',
+      },
+    });
+  }
+
+  console.log('Seed V3 selesai (3 plan SaaS, 3 akun Platform, 2 organisasi, 13 role inti, 1 kampanye demo). Password default: Password123!');
 }
 
 main()

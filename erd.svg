@@ -1,139 +1,168 @@
-<svg viewBox="0 0 760 820" xmlns="http://www.w3.org/2000/svg">
-  <style>
-    text { font-family: 'Google Sans Flex', var(--font-family, 'Google Sans', sans-serif); font-weight: 400; stroke: none; }
-    .t-head { font-family: 'Google Sans Code', ui-monospace, monospace; font-size: 12.5px; font-style: italic; fill: light-dark(#000000, #e0e0e0); }
-    .t-col { font-size: 10.5px; fill: light-dark(#5f6368, #9aa0a6); }
-    .t-key { font-family: 'Google Sans Code', ui-monospace, monospace; font-size: 10.5px; fill: light-dark(#000000, #e0e0e0); }
-    .tbl-box { fill: light-dark(#f2f0f0, #242528); stroke: #727676; stroke-width: 1; }
-    .tbl-focal { fill: light-dark(#dcf1ff, #192967); stroke: #3186ff; stroke-width: 1.25; }
-    .tbl-sep { fill: none; stroke: #727676; stroke-opacity: 0.45; stroke-width: 1; }
-    .rel { fill: none; stroke: #5f6368; stroke-width: 1.1; }
-    .rel-focal { fill: none; stroke: #3186ff; stroke-width: 1.25; }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" width="1320" height="820" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1320" height="820" fill="#F8FAFC"/>
+  <text x="40" y="42" font-size="22" font-weight="700" fill="#0F172A">ERD V3 — Sistem Manajemen Kampanye Lumbung Plus (MySQL + Prisma 5.22 — 25 Tabel)</text>
+  <text x="40" y="64" font-size="13" fill="#475569">Isolasi Multi-Tenant via organization_id ($extends) · Segregation of Duties (18 Role V3) · Kampanye 12 Tahap &amp; Maker-Checker</text>
 
-  <line class="rel-focal" x1="210" y1="60" x2="264" y2="60" />
-  <line class="rel-focal" x1="456" y1="60" x2="510" y2="60" />
-  <line class="rel-focal" x1="360" y1="102" x2="360" y2="140" />
-  <path class="rel" d="M 280 102 L 280 120 L 114 120 L 114 140" />
-  <path class="rel" d="M 440 102 L 440 120 L 606 120 L 606 140" />
+  <!-- Group 1: Platform & Tenant Core -->
+  <rect x="30" y="88" width="400" height="330" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="30" y="88" width="400" height="34" rx="10" fill="#1E293B"/>
+  <text x="46" y="110" font-size="13" font-weight="700" fill="#FFFFFF">1. PLATFORM &amp; TENANT CORE (8 Tabel)</text>
 
-  <rect class="tbl-box" x="18" y="18" width="192" height="84" rx="14" />
-  <text class="t-head" x="114" y="34" text-anchor="middle">subscription_plans</text>
-  <line class="tbl-sep" x1="28" y1="44" x2="200" y2="44" />
-  <text class="t-key" x="30" y="60">PK id | UQ code, name</text>
-  <text class="t-col" x="30" y="76">max_users, max_units</text>
-  <text class="t-col" x="30" y="92">max_storage_gb, features</text>
+  <g font-size="11.5" fill="#1E293B">
+    <rect x="46" y="136" width="175" height="72" rx="6" fill="#F1F5F9" stroke="#94A3B8"/>
+    <text x="56" y="154" font-weight="700">organizations</text>
+    <text x="56" y="170" fill="#475569">PK id, UK code, name</text>
+    <text x="56" y="186" fill="#475569">status (ACTIVE|TRIAL|SUSP)</text>
 
-  <rect class="tbl-focal" x="264" y="18" width="192" height="84" rx="14" />
-  <text class="t-head" x="360" y="34" text-anchor="middle">organizations</text>
-  <line class="tbl-sep" x1="274" y1="44" x2="446" y2="44" />
-  <text class="t-key" x="276" y="60">PK id (uuid)</text>
-  <text class="t-col" x="276" y="76">UQ code, name, status</text>
-  <text class="t-col" x="276" y="92">Isolasi Multi-Tenant V2</text>
+    <rect x="238" y="136" width="176" height="72" rx="6" fill="#F1F5F9" stroke="#94A3B8"/>
+    <text x="248" y="154" font-weight="700">subscription_plans</text>
+    <text x="248" y="170" fill="#475569">PK id, UK code, max_users</text>
+    <text x="248" y="186" fill="#475569">max_units, max_storage_gb</text>
 
-  <rect class="tbl-box" x="510" y="18" width="232" height="84" rx="14" />
-  <text class="t-head" x="626" y="34" text-anchor="middle">organization_subscriptions</text>
-  <line class="tbl-sep" x1="520" y1="44" x2="732" y2="44" />
-  <text class="t-key" x="522" y="60">PK id | FK org_id, plan_id</text>
-  <text class="t-col" x="522" y="76">status, custom_max_*</text>
-  <text class="t-col" x="522" y="92">used_storage_mb, ends_at</text>
+    <rect x="46" y="222" width="175" height="84" rx="6" fill="#F1F5F9" stroke="#94A3B8"/>
+    <text x="56" y="240" font-weight="700">users</text>
+    <text x="56" y="256" fill="#475569">PK id, FK organization_id</text>
+    <text x="56" y="272" fill="#475569">UK email, platform_role</text>
+    <text x="56" y="288" fill="#475569">is_active, expires_at</text>
 
-  <rect class="tbl-box" x="18" y="140" width="204" height="114" rx="14" />
-  <text class="t-head" x="120" y="156" text-anchor="middle">roles</text>
-  <line class="tbl-sep" x1="28" y1="166" x2="212" y2="166" />
-  <text class="t-key" x="30" y="182">PK id | FK organization_id</text>
-  <text class="t-col" x="30" y="198">code, name, permissions[]</text>
-  <text class="t-col" x="30" y="214">scope_level (ORG|UNIT_TREE|OWN)</text>
-  <text class="t-col" x="30" y="230">is_system, is_external, allow_pii</text>
+    <rect x="238" y="222" width="176" height="84" rx="6" fill="#F1F5F9" stroke="#94A3B8"/>
+    <text x="248" y="240" font-weight="700">roles &amp; user_roles</text>
+    <text x="248" y="256" fill="#475569">scope_level, allow_pii</text>
+    <text x="248" y="272" fill="#475569">is_system, is_external</text>
+    <text x="248" y="288" fill="#475569">permissions (JSON), is_primary</text>
 
-  <rect class="tbl-focal" x="256" y="140" width="208" height="114" rx="14" />
-  <text class="t-head" x="360" y="156" text-anchor="middle">users</text>
-  <line class="tbl-sep" x1="266" y1="166" x2="454" y2="166" />
-  <text class="t-key" x="268" y="182">PK id | FK organization_id?</text>
-  <text class="t-col" x="268" y="198">UQ email, full_name</text>
-  <text class="t-col" x="268" y="214">platform_role (PlatformRole)</text>
-  <text class="t-col" x="268" y="230">is_active, expires_at</text>
+    <rect x="46" y="320" width="175" height="82" rx="6" fill="#F1F5F9" stroke="#94A3B8"/>
+    <text x="56" y="338" font-weight="700">org_units &amp; scopes</text>
+    <text x="56" y="354" fill="#475569">PK id, FK parent_id</text>
+    <text x="56" y="370" fill="#475569">path (/PUSAT/JABAR/), depth</text>
+    <text x="56" y="386" fill="#475569">user_unit_scopes (tree)</text>
 
-  <rect class="tbl-box" x="498" y="140" width="244" height="114" rx="14" />
-  <text class="t-head" x="620" y="156" text-anchor="middle">org_units (Unit-Tree)</text>
-  <line class="tbl-sep" x1="508" y1="166" x2="732" y2="166" />
-  <text class="t-key" x="510" y="182">PK id | FK organization_id</text>
-  <text class="t-key" x="510" y="198">FK parent_id (self)</text>
-  <text class="t-col" x="510" y="214">code, name, unit_type</text>
-  <text class="t-col" x="510" y="230">path (/PUSAT/JABAR/), depth</text>
+    <rect x="238" y="320" width="176" height="82" rx="6" fill="#F1F5F9" stroke="#94A3B8"/>
+    <text x="248" y="338" font-weight="700">subscriptions &amp; audit</text>
+    <text x="248" y="354" fill="#475569">organization_subscriptions</text>
+    <text x="248" y="370" fill="#475569">impersonation_sessions</text>
+    <text x="248" y="386" fill="#475569">audit_logs (+impersonator_id)</text>
+  </g>
 
-  <rect class="tbl-focal" x="18" y="284" width="220" height="98" rx="14" />
-  <text class="t-head" x="128" y="300" text-anchor="middle">user_roles</text>
-  <line class="tbl-sep" x1="28" y1="310" x2="228" y2="310" />
-  <text class="t-key" x="30" y="326">PK id | FK org_id, user_id, role_id</text>
-  <text class="t-col" x="30" y="342">scope_override, is_primary</text>
-  <text class="t-col" x="30" y="358">expires_at (role sementara)</text>
+  <!-- Group 2: V3 Campaign Core -->
+  <rect x="456" y="88" width="430" height="700" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+  <rect x="456" y="88" width="430" height="34" rx="10" fill="#0369A1"/>
+  <text x="472" y="110" font-size="13" font-weight="700" fill="#FFFFFF">2. V3 CAMPAIGN MANAGEMENT CORE (8 Tabel Baru)</text>
 
-  <rect class="tbl-focal" x="260" y="284" width="232" height="98" rx="14" />
-  <text class="t-head" x="376" y="300" text-anchor="middle">user_unit_scopes</text>
-  <line class="tbl-sep" x1="270" y1="310" x2="482" y2="310" />
-  <text class="t-key" x="272" y="326">PK id | FK org_id, user_id, unit_id</text>
-  <text class="t-col" x="272" y="342">FK role_id? | include_children</text>
-  <text class="t-col" x="272" y="358">is_primary (multi-unit)</text>
+  <g font-size="11.5" fill="#0F172A">
+    <rect x="476" y="138" width="390" height="80" rx="6" fill="#E0F2FE" stroke="#0284C7"/>
+    <text x="488" y="156" font-weight="700">campaigns (Siklus 12 Tahap)</text>
+    <text x="488" y="172" fill="#334155">PK id, FK organization_id, UK(org, code), name, created_by</text>
+    <text x="488" y="188" fill="#334155">status: CREATION → PLANNING → ... → EXECUTION → EVALUATION → CLOSED</text>
+    <text x="488" y="204" fill="#334155">start_date, end_date, total_budget (BigInt)</text>
 
-  <rect class="tbl-box" x="514" y="284" width="228" height="98" rx="14" />
-  <text class="t-head" x="628" y="300" text-anchor="middle">impersonation_sessions</text>
-  <line class="tbl-sep" x1="524" y1="310" x2="732" y2="310" />
-  <text class="t-key" x="526" y="326">PK id | FK platform_user_id</text>
-  <text class="t-key" x="526" y="342">FK target_user_id, target_org_id</text>
-  <text class="t-col" x="526" y="358">reason, expires_at, ended_at</text>
+    <rect x="476" y="236" width="186" height="92" rx="6" fill="#F0F9FF" stroke="#38BDF8"/>
+    <text x="486" y="254" font-weight="700">campaign_regions</text>
+    <text x="486" y="270" fill="#334155">PK id, FK campaign_id</text>
+    <text x="486" y="286" fill="#334155">FK unit_id, coordinator_id</text>
+    <text x="486" y="302" fill="#334155">geo_code, geo_name</text>
+    <text x="486" y="318" fill="#334155">allocated_budget, status</text>
 
-  <rect class="tbl-box" x="18" y="414" width="220" height="104" rx="14" />
-  <text class="t-head" x="128" y="430" text-anchor="middle">data_records</text>
-  <line class="tbl-sep" x1="28" y1="440" x2="228" y2="440" />
-  <text class="t-key" x="30" y="456">PK id | FK org_id, unit_id, created_by</text>
-  <text class="t-col" x="30" y="472">category (BUDGET|RESIDENT|GENERAL)</text>
-  <text class="t-col" x="30" y="488">contains_pii (bool), payload (json)</text>
+    <rect x="680" y="236" width="186" height="92" rx="6" fill="#F0F9FF" stroke="#38BDF8"/>
+    <text x="690" y="254" font-weight="700">campaign_targets</text>
+    <text x="690" y="270" fill="#334155">PK id, FK campaign_id</text>
+    <text x="690" y="286" fill="#334155">FK region_id, unit_id</text>
+    <text x="690" y="302" fill="#334155">level (CAMPAIGN|REGION|UNIT)</text>
+    <text x="690" y="318" fill="#334155">target_value, achieved_value</text>
 
-  <rect class="tbl-box" x="260" y="414" width="220" height="104" rx="14" />
-  <text class="t-head" x="370" y="430" text-anchor="middle">events</text>
-  <line class="tbl-sep" x1="270" y1="440" x2="470" y2="440" />
-  <text class="t-key" x="272" y="456">PK id | FK org_id, unit_id</text>
-  <text class="t-key" x="272" y="472">FK pic_user_id</text>
-  <text class="t-col" x="272" y="488">title, location, start_at</text>
+    <rect x="476" y="346" width="390" height="84" rx="6" fill="#E0F2FE" stroke="#0284C7"/>
+    <text x="488" y="364" font-weight="700">campaign_activities</text>
+    <text x="488" y="380" fill="#334155">PK id, FK organization_id, FK campaign_id, FK campaign_region_id, FK unit_id</text>
+    <text x="488" y="396" fill="#334155">FK pic_user_id, title, location, scheduled_at</text>
+    <text x="488" y="412" fill="#334155">status: DRAFT → PENDING_APPROVAL → APPROVED → IN_PROGRESS → COMPLETED</text>
 
-  <rect class="tbl-box" x="502" y="414" width="240" height="104" rx="14" />
-  <text class="t-head" x="622" y="430" text-anchor="middle">tasks</text>
-  <line class="tbl-sep" x1="512" y1="440" x2="732" y2="440" />
-  <text class="t-key" x="514" y="456">PK id | FK org_id, unit_id</text>
-  <text class="t-key" x="514" y="472">FK assignee_id, event_id</text>
-  <text class="t-col" x="514" y="488">title, due_at, status</text>
+    <rect x="476" y="448" width="186" height="92" rx="6" fill="#F0F9FF" stroke="#38BDF8"/>
+    <text x="486" y="466" font-weight="700">field_executions</text>
+    <text x="486" y="482" fill="#334155">PK id, FK activity_id</text>
+    <text x="486" y="498" fill="#334155">FK operator_id</text>
+    <text x="486" y="514" fill="#334155">check_in_at, check_out_at</text>
+    <text x="486" y="530" fill="#334155">check_in_lat/lng, status</text>
 
-  <rect class="tbl-box" x="18" y="548" width="220" height="104" rx="14" />
-  <text class="t-head" x="128" y="564" text-anchor="middle">resources</text>
-  <line class="tbl-sep" x1="28" y1="574" x2="228" y2="574" />
-  <text class="t-key" x="30" y="590">PK id | FK org_id, unit_id</text>
-  <text class="t-col" x="30" y="606">name, category</text>
-  <text class="t-col" x="30" y="622">stock_qty, unit_measure</text>
+    <rect x="680" y="448" width="186" height="92" rx="6" fill="#F0F9FF" stroke="#38BDF8"/>
+    <text x="690" y="466" font-weight="700">field_evidences</text>
+    <text x="690" y="482" fill="#334155">PK id, FK execution_id</text>
+    <text x="690" y="498" fill="#334155">file_key (S3 / local)</text>
+    <text x="690" y="514" fill="#334155">mime_type, caption</text>
+    <text x="690" y="530" fill="#334155">created_at</text>
 
-  <rect class="tbl-box" x="260" y="548" width="220" height="104" rx="14" />
-  <text class="t-head" x="370" y="564" text-anchor="middle">resource_usages</text>
-  <line class="tbl-sep" x1="270" y1="574" x2="470" y2="574" />
-  <text class="t-key" x="272" y="590">PK id | FK org_id, resource_id</text>
-  <text class="t-key" x="272" y="606">FK event_id, recorded_by</text>
-  <text class="t-col" x="272" y="622">qty_used, notes</text>
+    <rect x="476" y="558" width="390" height="92" rx="6" fill="#FEF3C7" stroke="#D97706"/>
+    <text x="488" y="576" font-weight="700">issue_incidents (Kendala Lapangan)</text>
+    <text x="488" y="592" fill="#334155">PK id, FK organization_id, FK campaign_id, FK activity_id, FK unit_id</text>
+    <text x="488" y="608" fill="#334155">FK reported_by, title, description, resolution_note</text>
+    <text x="488" y="624" fill="#334155">severity (LOW|MEDIUM|HIGH|CRITICAL), status (OPEN|IN_PROGRESS|RESOLVED)</text>
 
-  <rect class="tbl-focal" x="502" y="548" width="240" height="104" rx="14" />
-  <text class="t-head" x="622" y="564" text-anchor="middle">field_reports</text>
-  <line class="tbl-sep" x1="512" y1="574" x2="732" y2="574" />
-  <text class="t-key" x="514" y="590">PK id | FK org_id, unit_id, user_id</text>
-  <text class="t-key" x="514" y="606">FK event_id, verified_by</text>
-  <text class="t-col" x="514" y="622">summary, attachments, status</text>
+    <rect x="476" y="668" width="390" height="98" rx="6" fill="#DCFCE7" stroke="#16A34A"/>
+    <text x="488" y="686" font-weight="700">approvals (Maker-Checker / Anti-Self-Approval)</text>
+    <text x="488" y="702" fill="#334155">PK id, FK organization_id, entity_type, entity_id</text>
+    <text x="488" y="718" fill="#334155">FK requester_id (Maker) &lt;&gt; FK approver_id (Approver)</text>
+    <text x="488" y="734" fill="#334155">status: PENDING | APPROVED | REJECTED | CANCELLED</text>
+    <text x="488" y="750" fill="#334155">notes, decision_note, decided_at</text>
+  </g>
 
-  <rect class="tbl-box" x="18" y="684" width="340" height="100" rx="14" />
-  <text class="t-head" x="188" y="700" text-anchor="middle">communications</text>
-  <line class="tbl-sep" x1="28" y1="710" x2="348" y2="710" />
-  <text class="t-key" x="30" y="728">PK id | FK organization_id, sender_id, target_unit_id</text>
-  <text class="t-col" x="30" y="746">title, message, created_at (difilter unit_tree)</text>
+  <!-- Group 3: Operasional, Data & Laporan -->
+  <rect x="912" y="88" width="378" height="700" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="912" y="88" width="378" height="34" rx="10" fill="#334155"/>
+  <text x="928" y="110" font-size="13" font-weight="700" fill="#FFFFFF">3. OPERASIONAL, DATA &amp; LAPORAN (9 Tabel)</text>
 
-  <rect class="tbl-focal" x="382" y="684" width="360" height="100" rx="14" />
-  <text class="t-head" x="562" y="700" text-anchor="middle">audit_logs</text>
-  <line class="tbl-sep" x1="392" y1="710" x2="732" y2="710" />
-  <text class="t-key" x="394" y="728">PK id | FK organization_id?, actor_id, impersonator_id?</text>
-  <text class="t-col" x="394" y="746">action, entity_name, entity_id, metadata, created_at</text>
+  <g font-size="11.5" fill="#1E293B">
+    <rect x="930" y="138" width="342" height="86" rx="6" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="942" y="156" font-weight="700">data_records (Modul Sensitif Terpisah)</text>
+    <text x="942" y="172" fill="#475569">PK id, FK organization_id, FK unit_id, FK created_by</text>
+    <text x="942" y="188" fill="#475569">category: BUDGET | RESIDENT | GENERAL</text>
+    <text x="942" y="204" fill="#475569">contains_pii (masking otomatis jika allow_pii=false)</text>
+
+    <rect x="930" y="242" width="342" height="86" rx="6" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="942" y="260" font-weight="700">events (Agenda Operasional)</text>
+    <text x="942" y="276" fill="#475569">PK id, FK organization_id, FK unit_id, FK pic_user_id</text>
+    <text x="942" y="292" fill="#475569">title, location, start_at, end_at, description</text>
+
+    <rect x="930" y="346" width="342" height="86" rx="6" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="942" y="364" font-weight="700">tasks (Penugasan Lapangan)</text>
+    <text x="942" y="380" fill="#475569">PK id, FK organization_id, FK unit_id, FK assignee_id</text>
+    <text x="942" y="396" fill="#475569">FK event_id, title, due_at</text>
+    <text x="942" y="412" fill="#475569">status: TODO | IN_PROGRESS | DONE | CANCELLED</text>
+
+    <rect x="930" y="450" width="342" height="92" rx="6" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="942" y="468" font-weight="700">resources &amp; resource_usages</text>
+    <text x="942" y="484" fill="#475569">resources: id, org_id, unit_id, name, stock_qty</text>
+    <text x="942" y="500" fill="#475569">resource_usages: id, resource_id, event_id, qty_used</text>
+    <text x="942" y="516" fill="#475569">Transaksi atomik pengurangan stok + audit</text>
+
+    <rect x="930" y="560" width="342" height="100" rx="6" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="942" y="578" font-weight="700">field_reports (Alur Verifikasi BPMN)</text>
+    <text x="942" y="594" fill="#475569">PK id, FK organization_id, FK unit_id, FK user_id</text>
+    <text x="942" y="610" fill="#475569">FK event_id, FK verified_by, summary, attachments</text>
+    <text x="942" y="626" fill="#475569">status: SUBMITTED → REVISION → VALIDATED</text>
+    <text x="942" y="642" fill="#475569">Diverifikasi oleh FIELD_SUPERVISOR (SoD)</text>
+
+    <rect x="930" y="678" width="342" height="88" rx="6" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="942" y="696" font-weight="700">communications</text>
+    <text x="942" y="712" fill="#475569">PK id, FK organization_id, FK sender_id</text>
+    <text x="942" y="728" fill="#475569">FK target_unit_id (nullable = broadcast org)</text>
+    <text x="942" y="744" fill="#475569">title, message, created_at</text>
+  </g>
+
+  <!-- Summary Legend Box -->
+  <rect x="30" y="440" width="400" height="348" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="30" y="440" width="400" height="34" rx="10" fill="#475569"/>
+  <text x="46" y="462" font-size="13" font-weight="700" fill="#FFFFFF">ATURAN INTEGRITAS &amp; KEAMANAN DATA (MySQL)</text>
+  <g font-size="12" fill="#334155">
+    <text x="48" y="500">1. Seluruh tabel tenant memiliki FK organization_id</text>
+    <text x="64" y="518">dan otomatis terfilter oleh Prisma $extends.</text>
+    <text x="48" y="546">2. Unit-Tree menggunakan materialized path</text>
+    <text x="64" y="564">(/UNIT-PUSAT/UNIT-JABAR/UNIT-BANDUNG/).</text>
+    <text x="48" y="592">3. Single Active Context: JWT mengikat 1 activeRoleId</text>
+    <text x="64" y="610">dan 1 activeUnitId (tanpa penggabungan izin).</text>
+    <text x="48" y="638">4. Segregation of Duties: requester_id &lt;&gt; approver_id</text>
+    <text x="64" y="656">pada tabel approvals &amp; pemisahan verifikator.</text>
+    <text x="48" y="684">5. Least Privilege PII: allow_pii hanya aktif pada</text>
+    <text x="64" y="702">DATA_ENTRY &amp; DATA_VERIFIER; role lain termasking.</text>
+    <text x="48" y="730">6. Database server tunggal: MySQL (tanpa SQLite web</text>
+    <text x="64" y="748">dan tanpa migrasi PostgreSQL).</text>
+  </g>
 </svg>

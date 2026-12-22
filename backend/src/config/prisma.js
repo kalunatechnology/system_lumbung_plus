@@ -16,6 +16,14 @@ const TENANT_MODELS = new Set([
   'FieldReport',
   'Communication',
   'AuditLog',
+  'Campaign',
+  'CampaignRegion',
+  'CampaignTarget',
+  'CampaignActivity',
+  'FieldExecution',
+  'FieldEvidence',
+  'IssueIncident',
+  'Approval',
 ]);
 
 const basePrisma = new PrismaClient({

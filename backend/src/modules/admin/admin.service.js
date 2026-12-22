@@ -75,7 +75,11 @@ async function updateRole(organizationId, actor, id, payload) {
 
 // --- ORG UNITS (Materialized Path & Depth) ---
 async function listUnits(organizationId, user) {
-  const scopeFilter = buildScopeFilter(user, { ownerField: 'id', unitField: 'id' });
+  const scopeFilter =
+    user?.effectiveScopeLevel === 'ORG'
+      ? {}
+      : { id: { in: user?.allowedUnitIds || [] } };
+
   return prisma.orgUnit.findMany({
     where: { organizationId, ...scopeFilter },
     orderBy: [{ depth: 'asc' }, { createdAt: 'asc' }],
@@ -273,10 +277,17 @@ async function validateRoleAssignments(organizationId, actor, roleAssignments) {
   }
 
   if (!isWildcardActor(actor)) {
+    const actorIsOrg = actor?.effectiveScopeLevel === 'ORG';
     for (const r of foundRoles) {
       if (isPrivilegedRole(r)) {
         throw new AppError(
           `Privilege escalation ditolak: Anda tidak berhak memberikan role ${r.code}`,
+          403
+        );
+      }
+      if (!actorIsOrg && r.scopeLevel === 'ORG') {
+        throw new AppError(
+          `Akses kawasan ditolak: Anda tidak berhak memberikan role tingkat Pusat/Organisasi (${r.code})`,
           403
         );
       }
@@ -285,7 +296,12 @@ async function validateRoleAssignments(organizationId, actor, roleAssignments) {
 }
 
 async function validateUnitScopeAssignments(organizationId, actor, unitScopes) {
-  if (!unitScopes || unitScopes.length === 0) return;
+  if (!unitScopes || unitScopes.length === 0) {
+    if (actor?.effectiveScopeLevel !== 'ORG') {
+      throw new AppError('Admin wilayah wajib menempatkan user ke unit di dalam cakupannya', 403);
+    }
+    return;
+  }
   const unitIds = unitScopes.map((u) => u.unitId);
   const foundUnits = await prisma.orgUnit.findMany({
     where: { organizationId, id: { in: unitIds } },
@@ -401,6 +417,17 @@ async function updateUser(organizationId, actor, id, payload) {
     );
     if (targetHasWildcard) {
       throw new AppError('Privilege escalation ditolak: tidak dapat mengubah akun pemilik wildcard (*)', 403);
+    }
+    if (actor?.effectiveScopeLevel !== 'ORG') {
+      const targetIsOrgRole = existing.userRoles.some((ur) => ur.role?.scopeLevel === 'ORG');
+      if (targetIsOrgRole) {
+        throw new AppError('Akses kawasan ditolak: tidak dapat mengubah akun tingkat Pusat/Organisasi', 403);
+      }
+      const allowedSet = new Set(actor?.allowedUnitIds || []);
+      const inActorScope = existing.userUnitScopes.some((us) => allowedSet.has(us.unitId));
+      if (!inActorScope) {
+        throw new AppError('Akses kawasan ditolak: user berada di luar unit cakupan Anda', 403);
+      }
     }
   }
 

@@ -13,9 +13,14 @@ function buildUserContextPayload(user, activeRoleId = null, activeUnitId = null)
     (ur) => !ur.expiresAt || ur.expiresAt > now
   );
 
-  const selectedRoles = activeRoleId
-    ? validUserRoles.filter((ur) => ur.roleId === activeRoleId)
-    : validUserRoles;
+  // Single Active Context: jika activeRoleId tidak dikirim, kunci ke role utama (isPrimary) atau role pertama
+  const defaultRoleEntry =
+    validUserRoles.find((ur) => ur.isPrimary) || validUserRoles[0] || null;
+  const effectiveRoleId = activeRoleId || defaultRoleEntry?.roleId || null;
+
+  const selectedRoles = effectiveRoleId
+    ? validUserRoles.filter((ur) => ur.roleId === effectiveRoleId)
+    : [];
 
   const permSet = new Set();
   let effectiveScopeLevel = 'OWN';
@@ -186,9 +191,11 @@ async function switchContext(userId, { roleId, unitId }) {
   }
 
   if (unitId) {
-    const ownsUnit = (user.userUnitScopes || []).some((us) => us.unitId === unitId);
+    const ownsUnit = (user.userUnitScopes || []).some(
+      (us) => us.unitId === unitId && (!us.roleId || !roleId || us.roleId === roleId)
+    );
     if (!ownsUnit) {
-      throw new AppError('Unit tujuan tidak termasuk dalam cakupan akses Anda', 403);
+      throw new AppError('Unit tujuan tidak termasuk dalam cakupan akses role Anda', 403);
     }
   }
 

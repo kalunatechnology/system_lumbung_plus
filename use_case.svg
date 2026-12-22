@@ -1,117 +1,113 @@
-<svg viewBox="0 0 740 660" xmlns="http://www.w3.org/2000/svg">
-  <style>
-    text { font-family: 'Google Sans Flex', var(--font-family, 'Google Sans', sans-serif); font-weight: 400; stroke: none; }
-    .t-uc { font-size: 12px; fill: light-dark(#000000, #e0e0e0); }
-    .t-actor { font-size: 11px; fill: light-dark(#000000, #e0e0e0); }
-    .t-zone { font-size: 11px; fill: light-dark(#5f6368, #9aa0a6); }
-    .uc-pill { fill: light-dark(#f2f0f0, #242528); stroke: #727676; stroke-width: 1; }
-    .uc-focal { fill: light-dark(#dcf1ff, #192967); stroke: #3186ff; stroke-width: 1.25; }
-    .divider { fill: none; stroke: #727676; stroke-width: 1; stroke-dasharray: 4 4; }
-    .conn, .conn-focal { fill: none; stroke: #727676; stroke-width: 1.2; stroke-opacity: 0.7; }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 860" width="1240" height="860" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1240" height="860" fill="#F8FAFC"/>
+  <text x="36" y="38" font-size="20" font-weight="700" fill="#0F172A">Use Case Diagram V3 — Sistem Manajemen Kampanye Lumbung Plus (18 Role + 3 Platform)</text>
+  <text x="36" y="58" font-size="12.5" fill="#475569">Seluruh garis relasi seragam (#94A3B8) · Segregation of Duties (Maker–Verifier–Approver) · Web &amp; Android</text>
 
-  <!-- Dividers -->
-  <line class="divider" x1="212" y1="16" x2="212" y2="644" />
-  <line class="divider" x1="228" y1="108" x2="720" y2="108" />
-  <line class="divider" x1="228" y1="346" x2="720" y2="346" />
+  <!-- System Boundary -->
+  <rect x="330" y="76" width="874" height="758" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="352" y="102" font-size="13" font-weight="700" fill="#334155">Sistem Lumbung Plus V3 (Express + Prisma MySQL + Next.js + Android)</text>
 
-  <!-- Connectors: Platform Staff (y=56) -> UC-00 (46), UC-15 (82) -->
-  <path class="conn-focal" d="M 196 56 C 228 56, 228 46, 260 46" />
-  <path class="conn-focal" d="M 196 56 C 228 56, 228 82, 260 82" />
+  <!-- Actors (Left) -->
+  <g font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">
+    <rect x="36" y="114" width="228" height="44" rx="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+    <text x="150" y="141">Platform Staff (3 Role)</text>
 
-  <!-- Connectors: Super Admin / Admin (y=146) -> UC-01, UC-02, UC-03, UC-04, UC-13/14, UC-05A, UC-05B, UC-08/11 -->
-  <path class="conn-focal" d="M 196 146 C 228 146, 228 154, 260 154" />
-  <path class="conn-focal" d="M 196 146 C 228 146, 228 190, 260 190" />
-  <path class="conn-focal" d="M 196 146 C 228 146, 228 226, 260 226" />
-  <path class="conn-focal" d="M 196 146 C 228 146, 228 262, 260 262" />
-  <path class="conn" d="M 196 146 C 228 146, 228 298, 260 298" />
-  <path class="conn" d="M 196 146 C 228 146, 228 394, 260 394" />
-  <path class="conn" d="M 196 146 C 228 146, 228 430, 260 430" />
-  <path class="conn" d="M 196 146 C 228 146, 228 502, 260 502" />
+    <rect x="36" y="182" width="228" height="44" rx="22" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
+    <text x="150" y="209">Super Admin / Admin Org</text>
 
-  <!-- Connectors: Admin Wilayah (y=236) -> UC-01, UC-04, UC-05B, UC-08/11 -->
-  <path class="conn" d="M 196 236 C 228 236, 228 154, 260 154" />
-  <path class="conn-focal" d="M 196 236 C 228 236, 228 262, 260 262" />
-  <path class="conn" d="M 196 236 C 228 236, 228 430, 260 430" />
-  <path class="conn" d="M 196 236 C 228 236, 228 502, 260 502" />
+    <rect x="36" y="250" width="228" height="44" rx="22" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
+    <text x="150" y="277">Admin Wilayah (UNIT_TREE)</text>
 
-  <!-- Connectors: Bendahara / Logistik / Verifier (y=326) -> UC-05A, UC-05B, UC-08/11 -->
-  <path class="conn" d="M 196 326 C 228 326, 228 394, 260 394" />
-  <path class="conn" d="M 196 326 C 228 326, 228 430, 260 430" />
-  <path class="conn" d="M 196 326 C 228 326, 228 502, 260 502" />
+    <rect x="36" y="318" width="228" height="44" rx="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+    <text x="150" y="345">Campaign Director / Manager</text>
 
-  <!-- Connectors: Manajemen / Auditor / Donor (y=416) -> UC-03, UC-13/14, UC-05A, UC-12 -->
-  <path class="conn" d="M 196 416 C 228 416, 228 226, 260 226" />
-  <path class="conn-focal" d="M 196 416 C 228 416, 228 298, 260 298" />
-  <path class="conn" d="M 196 416 C 228 416, 228 394, 260 394" />
-  <path class="conn" d="M 196 416 C 228 416, 228 574, 260 574" />
+    <rect x="36" y="386" width="228" height="44" rx="22" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
+    <text x="150" y="413">Finance Maker / Approver</text>
 
-  <!-- Connectors: Koordinator Wilayah (y=506) -> UC-06/07, UC-08/11, UC-09/10, UC-12 -->
-  <path class="conn" d="M 196 506 C 228 506, 228 466, 260 466" />
-  <path class="conn" d="M 196 506 C 228 506, 228 502, 260 502" />
-  <path class="conn-focal" d="M 196 506 C 228 506, 228 538, 260 538" />
-  <path class="conn" d="M 196 506 C 228 506, 228 574, 260 574" />
+    <rect x="36" y="454" width="228" height="44" rx="22" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
+    <text x="150" y="481">Data Entry / Data Verifier</text>
 
-  <!-- Connectors: Operator (y=596) -> UC-05B, UC-06/07, UC-09/10, UC-12 -->
-  <path class="conn" d="M 196 596 C 228 596, 228 430, 260 430" />
-  <path class="conn" d="M 196 596 C 228 596, 228 466, 260 466" />
-  <path class="conn-focal" d="M 196 596 C 228 596, 228 538, 260 538" />
-  <path class="conn" d="M 196 596 C 228 596, 228 574, 260 574" />
+    <rect x="36" y="522" width="228" height="44" rx="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+    <text x="150" y="549">Koordinator / Unit Coord / Logistik</text>
 
-  <!-- Actors (width=180) -->
-  <rect class="uc-focal" x="16" y="34" width="180" height="44" rx="22" />
-  <text class="t-actor" x="106" y="56" text-anchor="middle" dominant-baseline="central">Platform Staff (3 Role)</text>
+    <rect x="36" y="590" width="228" height="44" rx="22" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+    <text x="150" y="617">Field Supervisor (Verifikator)</text>
 
-  <rect class="uc-focal" x="16" y="124" width="180" height="44" rx="22" />
-  <text class="t-actor" x="106" y="146" text-anchor="middle" dominant-baseline="central">Super Admin / Admin</text>
+    <rect x="36" y="658" width="228" height="44" rx="22" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+    <text x="150" y="685">Operator (Web + Android)</text>
 
-  <rect class="uc-pill" x="16" y="214" width="180" height="44" rx="22" />
-  <text class="t-actor" x="106" y="236" text-anchor="middle" dominant-baseline="central">Admin Wilayah</text>
+    <rect x="36" y="742" width="228" height="44" rx="22" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
+    <text x="150" y="769">M&amp;E / Manajemen / Auditor / Donor</text>
+  </g>
 
-  <rect class="uc-pill" x="16" y="304" width="180" height="44" rx="22" />
-  <text class="t-actor" x="106" y="326" text-anchor="middle" dominant-baseline="central">Bendahara · Logistik · Verif</text>
+  <!-- Connectors (Single Uniform Gray Color #94A3B8) -->
+  <g stroke="#94A3B8" stroke-width="1.4" fill="none">
+    <!-- Platform -->
+    <line x1="264" y1="136" x2="364" y2="140"/>
+    <!-- Super Admin / Admin Org -->
+    <line x1="264" y1="204" x2="364" y2="198"/>
+    <line x1="264" y1="204" x2="364" y2="254"/>
+    <line x1="264" y1="204" x2="364" y2="310"/>
+    <!-- Admin Wilayah -->
+    <line x1="264" y1="272" x2="364" y2="198"/>
+    <line x1="264" y1="272" x2="364" y2="310"/>
+    <!-- Campaign Director / Manager -->
+    <line x1="264" y1="340" x2="364" y2="366"/>
+    <line x1="264" y1="340" x2="364" y2="422"/>
+    <line x1="264" y1="340" x2="364" y2="782"/>
+    <!-- Finance Maker / Approver -->
+    <line x1="264" y1="408" x2="364" y2="422"/>
+    <line x1="264" y1="408" x2="364" y2="478"/>
+    <!-- Data Entry / Verifier -->
+    <line x1="264" y1="476" x2="364" y2="534"/>
+    <!-- Koordinator / Unit / Logistik -->
+    <line x1="264" y1="544" x2="364" y2="590"/>
+    <line x1="264" y1="544" x2="364" y2="646"/>
+    <!-- Field Supervisor -->
+    <line x1="264" y1="612" x2="364" y2="702"/>
+    <!-- Operator -->
+    <line x1="264" y1="680" x2="364" y2="646"/>
+    <line x1="264" y1="680" x2="364" y2="702"/>
+    <!-- M&E / Manajemen / Auditor / Donor -->
+    <line x1="264" y1="764" x2="364" y2="782"/>
+  </g>
 
-  <rect class="uc-pill" x="16" y="394" width="180" height="44" rx="22" />
-  <text class="t-actor" x="106" y="416" text-anchor="middle" dominant-baseline="central">Manajemen · Auditor · Donor</text>
+  <!-- Use Cases (Right) -->
+  <g font-size="12.5" fill="#0F172A">
+    <rect x="364" y="118" width="810" height="42" rx="21" fill="#E0F2FE" stroke="#0284C7"/>
+    <text x="386" y="144">UC-00: Kelola Tenant, Paket Kuota SaaS, Audit Global &amp; Impersonation Ter-audit</text>
 
-  <rect class="uc-focal" x="16" y="484" width="180" height="44" rx="22" />
-  <text class="t-actor" x="106" y="506" text-anchor="middle" dominant-baseline="central">Koordinator Wilayah</text>
+    <rect x="364" y="176" width="810" height="42" rx="21" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="386" y="202">UC-01: Login, Cookie Session 30 Hari, Notifikasi Lintas Role &amp; Switch Context</text>
 
-  <rect class="uc-focal" x="16" y="574" width="180" height="44" rx="22" />
-  <text class="t-actor" x="106" y="596" text-anchor="middle" dominant-baseline="central">Operator (Web + App)</text>
+    <rect x="364" y="232" width="810" height="42" rx="21" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="386" y="258">UC-02: Kelola Role V3, Permissions &amp; Audit Trail Organisasi (Khusus Super Admin / Admin Org)</text>
 
-  <!-- Platform Zone -->
-  <text class="t-zone" x="260" y="22">Level Platform SaaS (Global — Web &amp; Android)</text>
-  <rect class="uc-focal" x="260" y="32" width="460" height="28" rx="14" />
-  <text class="t-uc" x="490" y="46" text-anchor="middle" dominant-baseline="central">UC-00: Kelola Tenant, Onboarding, Paket SaaS &amp; Kuota</text>
-  <rect class="uc-focal" x="260" y="68" width="460" height="28" rx="14" />
-  <text class="t-uc" x="490" y="82" text-anchor="middle" dominant-baseline="central">UC-15: Impersonation Ter-audit (Platform Owner / Support)</text>
+    <rect x="364" y="288" width="810" height="42" rx="21" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="386" y="314">UC-04: Kelola Sub-Unit Tree (path/depth) &amp; Penugasan User Wilayah (Anti-Privilege Escalation)</text>
 
-  <!-- Tenant Admin & Governance Zone -->
-  <text class="t-zone" x="260" y="128">Tata Kelola Organisasi (Multi-Role, Unit-Tree &amp; PII Guard)</text>
-  <rect class="uc-pill" x="260" y="140" width="460" height="28" rx="14" />
-  <text class="t-uc" x="490" y="154" text-anchor="middle" dominant-baseline="central">UC-01: Login Multi-Role &amp; Switch Context (Web &amp; Android)</text>
-  <rect class="uc-pill" x="260" y="176" width="460" height="28" rx="14" />
-  <text class="t-uc" x="490" y="190" text-anchor="middle" dominant-baseline="central">UC-02: Kelola Role Granular (ScopeLevel, allowPii, permissions[])</text>
-  <rect class="uc-pill" x="260" y="212" width="460" height="28" rx="14" />
-  <text class="t-uc" x="490" y="226" text-anchor="middle" dominant-baseline="central">UC-03: Pantau Audit Trail Organisasi + Impersonator ID</text>
-  <rect class="uc-pill" x="260" y="248" width="460" height="28" rx="14" />
-  <text class="t-uc" x="490" y="262" text-anchor="middle" dominant-baseline="central">UC-04: Kelola Unit-Tree (path/depth) &amp; Multi-Unit User (Anti-Escalation)</text>
-  <rect class="uc-focal" x="260" y="284" width="460" height="28" rx="14" />
-  <text class="t-uc" x="490" y="298" text-anchor="middle" dominant-baseline="central">UC-13 &amp; UC-14: Dashboard Scope-Filtered &amp; Ekspor PII-Safe</text>
+    <rect x="364" y="344" width="810" height="42" rx="21" fill="#E0F2FE" stroke="#0284C7"/>
+    <text x="386" y="370">UC-05: Kelola Kampanye 12 Tahap, Wilayah (CampaignRegion), Target &amp; Aktivitas</text>
 
-  <!-- Operational Zone -->
-  <text class="t-zone" x="260" y="366">Operasional Lintas Web &amp; Android (Terisolasi per Scope &amp; Kategori)</text>
-  <rect class="uc-pill" x="260" y="380" width="460" height="28" rx="14" />
-  <text class="t-uc" x="490" y="394" text-anchor="middle" dominant-baseline="central">UC-05A: Kelola Data Anggaran (BUDGET — Bendahara / Admin)</text>
-  <rect class="uc-pill" x="260" y="416" width="460" height="28" rx="14" />
-  <text class="t-uc" x="490" y="430" text-anchor="middle" dominant-baseline="central">UC-05B: Kelola Data Penduduk (RESIDENT — PII Masking Otomatis)</text>
-  <rect class="uc-pill" x="260" y="452" width="460" height="28" rx="14" />
-  <text class="t-uc" x="490" y="466" text-anchor="middle" dominant-baseline="central">UC-06 &amp; UC-07: Bagi Tugas &amp; Update Progres (UNIT_TREE / OWN)</text>
-  <rect class="uc-pill" x="260" y="488" width="460" height="28" rx="14" />
-  <text class="t-uc" x="490" y="502" text-anchor="middle" dominant-baseline="central">UC-08 &amp; UC-11: Agenda Kegiatan &amp; Logistik (PIC Logistik / Koord.)</text>
-  <rect class="uc-focal" x="260" y="524" width="460" height="28" rx="14" />
-  <text class="t-uc" x="490" y="538" text-anchor="middle" dominant-baseline="central">UC-09 &amp; UC-10: Input &amp; Verifikasi Laporan Lapangan (Unit-Tree)</text>
-  <rect class="uc-pill" x="260" y="560" width="460" height="28" rx="14" />
-  <text class="t-uc" x="490" y="574" text-anchor="middle" dominant-baseline="central">UC-12: Komunikasi Internal Terfilter Unit-Tree</text>
+    <rect x="364" y="400" width="810" height="42" rx="21" fill="#DCFCE7" stroke="#16A34A"/>
+    <text x="386" y="426">UC-06: Persetujuan Maker-Checker (Approval Rencana Kampanye &amp; Pengeluaran — Anti-Self-Approval)</text>
+
+    <rect x="364" y="456" width="810" height="42" rx="21" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="386" y="482">UC-07A: Kelola Anggaran Kampanye (BUDGET — Finance Maker input, Finance Approver setujui)</text>
+
+    <rect x="364" y="512" width="810" height="42" rx="21" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="386" y="538">UC-07B: Input &amp; Verifikasi Data Warga/Pemilih (RESIDENT — Data Entry &amp; Data Verifier, PII Terjaga)</text>
+
+    <rect x="364" y="568" width="810" height="42" rx="21" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="386" y="594">UC-08 &amp; UC-11: Kelola Agenda, Penugasan Tim, Logistik/Stok &amp; Komunikasi Unit-Tree</text>
+
+    <rect x="364" y="624" width="810" height="42" rx="21" fill="#E0F2FE" stroke="#0284C7"/>
+    <text x="386" y="650">UC-09: Eksekusi Lapangan (Check-in/Check-out + Foto Bukti, Update Tugas, Lapor Kendala)</text>
+
+    <rect x="364" y="680" width="810" height="42" rx="21" fill="#DCFCE7" stroke="#16A34A"/>
+    <text x="386" y="706">UC-10: Kirim Laporan Lapangan, Edit &amp; Kirim Ulang Revisi, &amp; Validasi (Operator ↔ Field Supervisor)</text>
+
+    <rect x="364" y="760" width="810" height="42" rx="21" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="386" y="786">UC-13 &amp; UC-14: Dasbor KPI Scope-Filtered, Evaluasi M&amp;E &amp; Ekspor CSV Aman (PII-Safe + Anti-Formula)</text>
+  </g>
 </svg>

@@ -1,79 +1,81 @@
-<svg viewBox="0 0 680 320" xmlns="http://www.w3.org/2000/svg">
-  <style>
-    text { font-family: 'Google Sans Flex', var(--font-family, 'Google Sans', sans-serif); font-weight: 400; stroke: none; }
-    .t-l1 { font-size: 12.5px; fill: light-dark(#000000, #e0e0e0); }
-    .t-l4 { font-size: 10.5px; fill: light-dark(#5f6368, #9aa0a6); }
-    .node-ent { fill: light-dark(#f2f0f0, #242528); stroke: #727676; stroke-width: 1; }
-    .node-proc { fill: light-dark(#e8e6e6, #2d2f33); stroke: #727676; stroke-width: 1; }
-    .node-focal { fill: light-dark(#dcf1ff, #192967); stroke: #3186ff; stroke-width: 1.25; }
-    .store-line { fill: none; stroke: #727676; stroke-width: 1.4; }
-    .store-bg { fill: light-dark(#f2f0f0, #242528); stroke: none; }
-    .edge { fill: none; stroke: light-dark(#000000, #e0e0e0); stroke-width: 1.2; marker-end: url(#dfd-caret); }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 620" width="1280" height="620" font-family="Segoe UI, Arial, sans-serif">
   <defs>
-    <marker id="dfd-caret" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
-      <path d="M 3 1.5 L 7.5 5 L 3 8.5" fill="none" stroke="#3186ff" stroke-width="1.4" />
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
     </marker>
   </defs>
+  <rect width="1280" height="620" fill="#F8FAFC"/>
+  <text x="36" y="40" font-size="20" font-weight="700" fill="#0F172A">System Flow Diagram (SFD) V3 — Alur Request, Keamanan &amp; Isolasi Multi-Tenant</text>
+  <text x="36" y="60" font-size="12.5" fill="#475569">Single Active Context · Fail-Closed Unit-Tree · Segregation of Duties · MySQL Prisma $extends</text>
 
-  <line class="edge" x1="156" y1="62" x2="226" y2="62" />
-  <text class="t-l4" x="191" y="51" text-anchor="middle">JWT / Switch</text>
+  <!-- Step 1 -->
+  <rect x="40" y="100" width="210" height="110" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+  <text x="145" y="128" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle">1. Klien (Web / Android)</text>
+  <text x="145" y="150" font-size="11" fill="#475569" text-anchor="middle">Web: Cookie httpOnly 30d</text>
+  <text x="145" y="168" font-size="11" fill="#475569" text-anchor="middle">via /api/backend/[...path]</text>
+  <text x="145" y="186" font-size="11" fill="#475569" text-anchor="middle">Android: Bearer JWT</text>
 
-  <line class="edge" x1="156" y1="158" x2="226" y2="158" />
-  <text class="t-l4" x="191" y="147" text-anchor="middle">Web + Android</text>
+  <!-- Step 2 -->
+  <rect x="290" y="100" width="240" height="110" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+  <text x="410" y="128" font-size="12.5" font-weight="700" fill="#0C4A6E" text-anchor="middle">2. Auth &amp; Single Context</text>
+  <text x="410" y="150" font-size="11" fill="#334155" text-anchor="middle">Verifikasi JWT + expiresAt</text>
+  <text x="410" y="168" font-size="11" fill="#334155" text-anchor="middle">Kunci 1 activeRoleId (isPrimary)</text>
+  <text x="410" y="186" font-size="11" fill="#334155" text-anchor="middle">Hitung allowedUnitIds (path tree)</text>
 
-  <line class="edge" x1="226" y1="248" x2="158" y2="248" />
-  <text class="t-l4" x="192" y="237" text-anchor="middle">KPI + Mask PII</text>
+  <!-- Step 3 -->
+  <rect x="570" y="100" width="240" height="110" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="690" y="128" font-size="12.5" font-weight="700" fill="#92400E" text-anchor="middle">3. Permission &amp; Scope Guard</text>
+  <text x="690" y="150" font-size="11" fill="#334155" text-anchor="middle">Zod Validation + requirePermission</text>
+  <text x="690" y="168" font-size="11" fill="#334155" text-anchor="middle">assertUnitAccess (Fail-Closed)</text>
+  <text x="690" y="186" font-size="11" fill="#334155" text-anchor="middle">Anti-Escalation &amp; Anti-Self-Approval</text>
 
-  <line class="edge" x1="436" y1="62" x2="504" y2="62" />
-  <text class="t-l4" x="470" y="51" text-anchor="middle">Roles &amp; Path</text>
+  <!-- Step 4 -->
+  <rect x="850" y="100" width="200" height="110" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="950" y="128" font-size="12.5" font-weight="700" fill="#14532D" text-anchor="middle">4. Service Layer</text>
+  <text x="950" y="150" font-size="11" fill="#334155" text-anchor="middle">Campaigns / Ops / Reports</text>
+  <text x="950" y="168" font-size="11" fill="#334155" text-anchor="middle">Data (BUDGET|RESIDENT)</text>
+  <text x="950" y="186" font-size="11" fill="#334155" text-anchor="middle">Analytics + CSV Guard</text>
 
-  <line class="edge" x1="436" y1="154" x2="504" y2="154" />
-  <text class="t-l4" x="470" y="143" text-anchor="middle">Quota + Audit</text>
+  <!-- Step 5 -->
+  <rect x="1090" y="100" width="150" height="110" rx="10" fill="#1E293B"/>
+  <text x="1165" y="132" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">5. MySQL</text>
+  <text x="1165" y="154" font-size="11" fill="#CBD5E1" text-anchor="middle">Prisma $extends</text>
+  <text x="1165" y="172" font-size="11" fill="#CBD5E1" text-anchor="middle">Auto Filter</text>
+  <text x="1165" y="190" font-size="11" fill="#CBD5E1" text-anchor="middle">organizationId</text>
 
-  <path class="edge" d="M 436 172 L 468 172 L 468 248 L 504 248" />
-  <text class="t-l4" x="484" y="220">Signed URL</text>
+  <!-- Secondary Outputs -->
+  <rect x="290" y="300" width="300" height="115" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="440" y="328" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle">PII Masking &amp; Response Filter</text>
+  <text x="440" y="350" font-size="11" fill="#475569" text-anchor="middle">• Jika allowPii = false: nik, phone, address,</text>
+  <text x="440" y="368" font-size="11" fill="#475569" text-anchor="middle">  dan email author otomatis [TERMASKING]</text>
+  <text x="440" y="386" font-size="11" fill="#475569" text-anchor="middle">• CSV cell diawali (=,+,-,@) di-escape (')</text>
 
-  <text class="t-l4" x="88" y="18" text-anchor="middle">External Entity</text>
-  <text class="t-l4" x="331" y="18" text-anchor="middle">Proses Backend V2</text>
-  <text class="t-l4" x="582" y="18" text-anchor="middle">Data Store</text>
+  <rect x="640" y="300" width="280" height="115" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="780" y="328" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle">Audit Trail &amp; Kuota SaaS</text>
+  <text x="780" y="350" font-size="11" fill="#475569" text-anchor="middle">• Catat actorId + impersonatorId otomatis</text>
+  <text x="780" y="368" font-size="11" fill="#475569" text-anchor="middle">• Cek maxUsers, maxUnits, maxStorageGb</text>
+  <text x="780" y="386" font-size="11" fill="#475569" text-anchor="middle">• Tolak 403 bila kuota terlampaui</text>
 
-  <rect class="node-ent" x="20" y="34" width="136" height="56" rx="14" />
-  <text class="t-l1" x="88" y="55" text-anchor="middle">Platform &amp; Operator</text>
-  <text class="t-l4" x="88" y="73" text-anchor="middle">Web + Android</text>
+  <rect x="970" y="300" width="270" height="115" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="1105" y="328" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle">Media Storage Guard</text>
+  <text x="1105" y="350" font-size="11" fill="#475569" text-anchor="middle">• Prefix wajib /{organizationId}/media/</text>
+  <text x="1105" y="368" font-size="11" fill="#475569" text-anchor="middle">• Filter MIME (image/pdf) + anti (..)</text>
+  <text x="1105" y="386" font-size="11" fill="#475569" text-anchor="middle">• S3 Signed URL / Local Dev</text>
 
-  <rect class="node-ent" x="20" y="128" width="136" height="56" rx="14" />
-  <text class="t-l1" x="88" y="149" text-anchor="middle">Koord. / Bendahara</text>
-  <text class="t-l4" x="88" y="167" text-anchor="middle">Web + Android</text>
+  <!-- Error Handling Bar -->
+  <rect x="40" y="475" width="1200" height="96" rx="10" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="64" y="505" font-size="13" font-weight="700" fill="#991B1B">Penanganan Penolakan Otomatis (Fail-Closed Error Handler)</text>
+  <text x="64" y="528" font-size="11.5" fill="#7F1D1D">• 400 Bad Request (Zod validation gagal) · 401 Unauthorized (JWT invalid/expired/impersonation berakhir)</text>
+  <text x="64" y="548" font-size="11.5" fill="#7F1D1D">• 403 Forbidden (permission kurang / lintas unit / privilege escalation / self-approval / kuota penuh) · 404 Not Found (lintas tenant)</text>
 
-  <rect class="node-ent" x="20" y="220" width="136" height="56" rx="14" />
-  <text class="t-l1" x="88" y="241" text-anchor="middle">Manajemen / Donor</text>
-  <text class="t-l4" x="88" y="259" text-anchor="middle">Auditor (allowPii=false)</text>
-
-  <rect class="node-proc" x="228" y="34" width="208" height="56" rx="28" />
-  <text class="t-l1" x="332" y="55" text-anchor="middle">1.0 Multi-Role &amp; Unit-Tree</text>
-  <text class="t-l4" x="332" y="73" text-anchor="middle">Resolve permissions[] + path</text>
-
-  <rect class="node-focal" x="228" y="128" width="208" height="56" rx="28" />
-  <text class="t-l1" x="332" y="149" text-anchor="middle">2.0 Operasional &amp; Guard</text>
-  <text class="t-l4" x="332" y="167" text-anchor="middle">Quota, PII &amp; Impersonation</text>
-
-  <rect class="node-proc" x="228" y="220" width="208" height="56" rx="28" />
-  <text class="t-l1" x="332" y="241" text-anchor="middle">3.0 Agregasi &amp; Ekspor</text>
-  <text class="t-l4" x="332" y="259" text-anchor="middle">Scope Filter + PII Masking</text>
-
-  <rect class="store-bg" x="506" y="36" width="154" height="52" />
-  <path class="store-line" d="M 660 36 L 506 36 L 506 88 L 660 88" />
-  <text class="t-l1" x="583" y="55" text-anchor="middle">D1: Users, Roles, Plans</text>
-  <text class="t-l4" x="583" y="73" text-anchor="middle">MySQL (Prisma $extends)</text>
-
-  <rect class="store-bg" x="506" y="128" width="154" height="52" />
-  <path class="store-line" d="M 660 128 L 506 128 L 506 180 L 660 180" />
-  <text class="t-l1" x="583" y="147" text-anchor="middle">D2: Data, Ops &amp; Audit</text>
-  <text class="t-l4" x="583" y="165" text-anchor="middle">MySQL (Tenant Isolated)</text>
-
-  <rect class="store-bg" x="506" y="220" width="154" height="52" />
-  <path class="store-line" d="M 660 220 L 506 220 L 506 272 L 660 272" />
-  <text class="t-l1" x="583" y="239" text-anchor="middle">D3: Media Storage</text>
-  <text class="t-l4" x="583" y="257" text-anchor="middle">S3 / Local (+ Quota MB)</text>
+  <!-- Arrows -->
+  <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <line x1="250" y1="155" x2="288" y2="155"/>
+    <line x1="530" y1="155" x2="568" y2="155"/>
+    <line x1="810" y1="155" x2="848" y2="155"/>
+    <line x1="1050" y1="155" x2="1088" y2="155"/>
+    <line x1="950" y1="210" x2="440" y2="298"/>
+    <line x1="950" y1="210" x2="780" y2="298"/>
+    <line x1="950" y1="210" x2="1105" y2="298"/>
+  </g>
 </svg>

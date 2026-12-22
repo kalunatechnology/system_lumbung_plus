@@ -1,91 +1,111 @@
-<svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg">
-  <style>
-    text { font-family: 'Google Sans Flex', var(--font-family, 'Google Sans', sans-serif); font-weight: 400; stroke: none; }
-    .t-l1 { font-size: 12px; fill: light-dark(#000000, #e0e0e0); }
-    .t-l4 { font-size: 10px; fill: light-dark(#5f6368, #9aa0a6); }
-    .root { fill: light-dark(#dcf1ff, #192967); stroke: #3186ff; stroke-width: 1.25; }
-    .phase { fill: light-dark(#e8e6e6, #2d2f33); stroke: #727676; stroke-width: 1; }
-    .wp { fill: light-dark(#f2f0f0, #242528); stroke: #727676; stroke-width: 1; }
-    .tree { fill: none; stroke: #727676; stroke-width: 1.25; }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1280" height="640" fill="#F8FAFC"/>
+  <text x="36" y="40" font-size="20" font-weight="700" fill="#0F172A">Work Breakdown Structure (WBS) V3 — Sistem Manajemen Kampanye Lumbung Plus</text>
+  <text x="36" y="60" font-size="12.5" fill="#475569">Struktur Paket Kerja Terintegrasi: Platform SaaS · RBAC V3 &amp; SoD · Kampanye 12 Tahap · Web/Android · QA Keamanan</text>
 
-  <line class="tree" x1="500" y1="64" x2="500" y2="82" />
-  <line class="tree" x1="90" y1="82" x2="910" y2="82" />
-  <line class="tree" x1="90" y1="82" x2="90" y2="98" />
-  <line class="tree" x1="254" y1="82" x2="254" y2="98" />
-  <line class="tree" x1="418" y1="82" x2="418" y2="98" />
-  <line class="tree" x1="582" y1="82" x2="582" y2="98" />
-  <line class="tree" x1="746" y1="82" x2="746" y2="98" />
-  <line class="tree" x1="910" y1="82" x2="910" y2="98" />
+  <!-- Root -->
+  <rect x="440" y="88" width="400" height="52" rx="10" fill="#0F172A"/>
+  <text x="640" y="119" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">1.0 Sistem Kampanye Lumbung Plus V3 (MySQL)</text>
 
-  <line class="tree" x1="90" y1="150" x2="90" y2="174" />
-  <line class="tree" x1="254" y1="150" x2="254" y2="174" />
-  <line class="tree" x1="418" y1="150" x2="418" y2="174" />
-  <line class="tree" x1="582" y1="150" x2="582" y2="174" />
-  <line class="tree" x1="746" y1="150" x2="746" y2="174" />
-  <line class="tree" x1="910" y1="150" x2="910" y2="174" />
+  <!-- Connectors -->
+  <g stroke="#94A3B8" stroke-width="1.6" fill="none">
+    <line x1="640" y1="140" x2="640" y2="170"/>
+    <line x1="145" y1="170" x2="1135" y2="170"/>
+    <line x1="145" y1="170" x2="145" y2="195"/>
+    <line x1="392" y1="170" x2="392" y2="195"/>
+    <line x1="640" y1="170" x2="640" y2="195"/>
+    <line x1="888" y1="170" x2="888" y2="195"/>
+    <line x1="1135" y1="170" x2="1135" y2="195"/>
+  </g>
 
-  <rect class="root" x="300" y="16" width="400" height="48" rx="24" />
-  <text class="t-l1" x="500" y="34" text-anchor="middle">Lumbung Plus V2 (Web + Android Role-Parity)</text>
-  <text class="t-l4" x="500" y="50" text-anchor="middle">Multi-Tenant · Multi-Role · Unit-Tree · PII Masking · SaaS</text>
+  <!-- Column 1 -->
+  <rect x="35" y="195" width="220" height="50" rx="8" fill="#0369A1"/>
+  <text x="145" y="224" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">1.1 Platform SaaS &amp; DB</text>
+  <g font-size="11.5" fill="#1E293B">
+    <rect x="35" y="258" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="48" y="280" font-weight="600">1.1.1 Prisma MySQL (25 Tabel)</text>
+    <text x="48" y="298" fill="#64748B">17 Core + 8 Campaign V3</text>
 
-  <rect class="phase" x="18" y="98" width="144" height="52" rx="14" />
-  <text class="t-l1" x="90" y="117" text-anchor="middle">1.0 Fondasi</text>
-  <text class="t-l4" x="90" y="135" text-anchor="middle">Week 1 – Week 4</text>
+    <rect x="35" y="328" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="48" y="350" font-weight="600">1.1.2 Isolasi Multi-Tenant</text>
+    <text x="48" y="368" fill="#64748B">Prisma $extends + Context</text>
 
-  <rect class="phase" x="182" y="98" width="144" height="52" rx="14" />
-  <text class="t-l1" x="254" y="117" text-anchor="middle">2.0 Operasional</text>
-  <text class="t-l4" x="254" y="135" text-anchor="middle">Week 5 – Week 8</text>
+    <rect x="35" y="398" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="48" y="420" font-weight="600">1.1.3 Kuota &amp; Impersonation</text>
+    <text x="48" y="438" fill="#64748B">Plan limits + Audit Trail</text>
+  </g>
 
-  <rect class="phase" x="346" y="98" width="144" height="52" rx="14" />
-  <text class="t-l1" x="418" y="117" text-anchor="middle">3.0 Integrasi</text>
-  <text class="t-l4" x="418" y="135" text-anchor="middle">Week 9 – Week 10</text>
+  <!-- Column 2 -->
+  <rect x="282" y="195" width="220" height="50" rx="8" fill="#0F766E"/>
+  <text x="392" y="224" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">1.2 RBAC V3 &amp; SoD</text>
+  <g font-size="11.5" fill="#1E293B">
+    <rect x="282" y="258" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="295" y="280" font-weight="600">1.2.1 18 Role Kampanye V3</text>
+    <text x="295" y="298" fill="#64748B">roles.v3.config.js &amp; seed</text>
 
-  <rect class="phase" x="510" y="98" width="144" height="52" rx="14" />
-  <text class="t-l1" x="582" y="117" text-anchor="middle">4.0 QA &amp; Rilis</text>
-  <text class="t-l4" x="582" y="135" text-anchor="middle">Week 11 – Week 12</text>
+    <rect x="282" y="328" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="295" y="350" font-weight="600">1.2.2 Single Active Context</text>
+    <text x="295" y="368" fill="#64748B">JWT 1 activeRoleId/UnitId</text>
 
-  <rect class="root" x="674" y="98" width="144" height="52" rx="14" />
-  <text class="t-l1" x="746" y="117" text-anchor="middle">5.0 RBAC V2</text>
-  <text class="t-l4" x="746" y="135" text-anchor="middle">SaaS &amp; Security</text>
+    <rect x="282" y="398" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="295" y="420" font-weight="600">1.2.3 Unit-Tree &amp; PII Mask</text>
+    <text x="295" y="438" fill="#64748B">Fail-closed + Least Privilege</text>
+  </g>
 
-  <rect class="root" x="838" y="98" width="144" height="52" rx="14" />
-  <text class="t-l1" x="910" y="117" text-anchor="middle">6.0 Android Parity</text>
-  <text class="t-l4" x="910" y="135" text-anchor="middle">All Roles UI</text>
+  <!-- Column 3 -->
+  <rect x="530" y="195" width="220" height="50" rx="8" fill="#0284C7"/>
+  <text x="640" y="224" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">1.3 Modul Kampanye V3</text>
+  <g font-size="11.5" fill="#1E293B">
+    <rect x="530" y="258" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="543" y="280" font-weight="600">1.3.1 Siklus 12 Tahap</text>
+    <text x="543" y="298" fill="#64748B">Campaign, Region &amp; Target</text>
 
-  <rect class="wp" x="18" y="174" width="144" height="96" rx="14" />
-  <text class="t-l4" x="28" y="196">1.1 Desain &amp; ERD</text>
-  <text class="t-l4" x="28" y="216">1.2 Auth &amp; RBAC</text>
-  <text class="t-l4" x="28" y="236">1.3 API Inti Express</text>
-  <text class="t-l4" x="28" y="256">1.4 Base UI Web</text>
+    <rect x="530" y="328" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="543" y="350" font-weight="600">1.3.2 Eksekusi &amp; Kendala</text>
+    <text x="543" y="368" fill="#64748B">Check-in/out &amp; IssueIncident</text>
 
-  <rect class="wp" x="182" y="174" width="144" height="96" rx="14" />
-  <text class="t-l4" x="192" y="196">2.1 Data &amp; Task</text>
-  <text class="t-l4" x="192" y="216">2.2 Event &amp; Logistik</text>
-  <text class="t-l4" x="192" y="236">2.3 Field Report</text>
-  <text class="t-l4" x="192" y="256">2.4 Dashboard Awal</text>
+    <rect x="530" y="398" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="543" y="420" font-weight="600">1.3.3 Maker-Checker Approval</text>
+    <text x="543" y="438" fill="#64748B">Anti-Self-Approval Guard</text>
+  </g>
 
-  <rect class="wp" x="346" y="174" width="144" height="96" rx="14" />
-  <text class="t-l4" x="356" y="196">3.1 Sync Cross-App</text>
-  <text class="t-l4" x="356" y="216">3.2 Analytics &amp; CSV</text>
-  <text class="t-l4" x="356" y="236">3.3 Optimasi Query</text>
-  <text class="t-l4" x="356" y="256">3.4 Security Check</text>
+  <!-- Column 4 -->
+  <rect x="778" y="195" width="220" height="50" rx="8" fill="#15803D"/>
+  <text x="888" y="224" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">1.4 Web &amp; Android UI</text>
+  <g font-size="11.5" fill="#1E293B">
+    <rect x="778" y="258" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="791" y="280" font-weight="600">1.4.1 Next.js 16 Dashboard</text>
+    <text x="791" y="298" fill="#64748B">10 Halaman (Tanpa SQLite)</text>
 
-  <rect class="wp" x="510" y="174" width="144" height="96" rx="14" />
-  <text class="t-l4" x="520" y="196">4.1 Regression QA</text>
-  <text class="t-l4" x="520" y="216">4.2 UAT Multi-Role</text>
-  <text class="t-l4" x="520" y="236">4.3 Setup Backup</text>
-  <text class="t-l4" x="520" y="256">4.4 Go-Live v2.0</text>
+    <rect x="778" y="328" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="791" y="350" font-weight="600">1.4.2 BFF Cookie 30 Hari</text>
+    <text x="791" y="368" fill="#64748B">Sliding refresh + proxy API</text>
 
-  <rect class="wp" x="674" y="174" width="144" height="96" rx="14" />
-  <text class="t-l4" x="684" y="196">5.1 Multi-Role/Tree</text>
-  <text class="t-l4" x="684" y="216">5.2 PII &amp; Budget</text>
-  <text class="t-l4" x="684" y="236">5.3 Plans &amp; Quota</text>
-  <text class="t-l4" x="684" y="256">5.4 Impersonation</text>
+    <rect x="778" y="398" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="791" y="420" font-weight="600">1.4.3 Android Field Parity</text>
+    <text x="791" y="438" fill="#64748B">14 Skenario di uji_android/</text>
+  </g>
 
-  <rect class="wp" x="838" y="174" width="144" height="96" rx="14" />
-  <text class="t-l4" x="848" y="196">6.1 Dynamic Nav UI</text>
-  <text class="t-l4" x="848" y="216">6.2 Context Switcher</text>
-  <text class="t-l4" x="848" y="236">6.3 Full Role Screens</text>
-  <text class="t-l4" x="848" y="256">6.4 Simulator Uji</text>
+  <!-- Column 5 -->
+  <rect x="1025" y="195" width="220" height="50" rx="8" fill="#B45309"/>
+  <text x="1135" y="224" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">1.5 Security QA &amp; Docs</text>
+  <g font-size="11.5" fill="#1E293B">
+    <rect x="1025" y="258" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="1038" y="280" font-weight="600">1.5.1 Security QA Suite</text>
+    <text x="1038" y="298" fill="#64748B">9 Modul di uji_keamanan/</text>
+
+    <rect x="1025" y="328" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="1038" y="350" font-weight="600">1.5.2 Backend Node Tests</text>
+    <text x="1038" y="368" fill="#64748B">Unit, Contract &amp; Integration</text>
+
+    <rect x="1025" y="398" width="220" height="58" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="1038" y="420" font-weight="600">1.5.3 7 Diagram SVG V3</text>
+    <text x="1038" y="438" fill="#64748B">ERD, C4, UC, BPMN, SFD, UI</text>
+  </g>
+
+  <!-- Status Footer -->
+  <rect x="35" y="495" width="1210" height="95" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="58" y="528" font-size="13.5" font-weight="700" fill="#14532D">Status Deliverable V3 (Siap Migrasi &amp; Seed MySQL)</text>
+  <text x="58" y="552" font-size="12" fill="#334155">Seluruh kode Backend V3 (25 tabel + /api/campaigns + 18 role SoD), Frontend V3 (/dashboard/kampanye + RBAC V3),</text>
+  <text x="58" y="572" font-size="12" fill="#334155">dan ke-7 diagram arsitektur SVG telah diselaraskan 100% pada stack MySQL + Express + Next.js + Android.</text>
 </svg>

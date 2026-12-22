@@ -54,6 +54,72 @@ enum ReportStatus {
   VALIDATED
 }
 
+enum CampaignStatus {
+  CREATION
+  PLANNING
+  CONFIGURED
+  REGIONAL_ASSIGNED
+  UNIT_ASSIGNED
+  TEAM_FORMED
+  ACTIVITY_PLANNED
+  EXECUTION
+  REPORTING
+  MONITORING
+  EVALUATION
+  CLOSED
+  CANCELLED
+}
+
+enum RegionAssignmentStatus {
+  ASSIGNED
+  ACTIVE
+  COMPLETED
+  INACTIVE
+}
+
+enum TargetLevel {
+  CAMPAIGN
+  REGION
+  UNIT
+  ACTIVITY
+}
+
+enum ActivityStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ExecutionStatus {
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+}
+
+enum IssueSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum IssueStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
 model SubscriptionPlan {
   id           String   @id @default(uuid()) @db.Char(36)
   code         String   @unique @db.VarChar(64)
@@ -95,6 +161,16 @@ model Organization {
   fieldReports   FieldReport[]
   communications Communication[]
   auditLogs      AuditLog[]
+
+  // V3 Campaign Management Core
+  campaigns          Campaign[]
+  campaignRegions    CampaignRegion[]
+  campaignTargets    CampaignTarget[]
+  campaignActivities CampaignActivity[]
+  fieldExecutions    FieldExecution[]
+  fieldEvidences     FieldEvidence[]
+  issueIncidents     IssueIncident[]
+  approvals          Approval[]
 
   @@map("organizations")
 }
@@ -166,6 +242,12 @@ model OrgUnit {
   fieldReports   FieldReport[]
   communications Communication[]
 
+  // V3 Campaign Relations
+  campaignRegions    CampaignRegion[]
+  campaignTargets    CampaignTarget[]
+  campaignActivities CampaignActivity[]
+  issueIncidents     IssueIncident[]
+
   @@unique([organizationId, code])
   @@index([organizationId, path(length: 191)])
   @@index([parentId])
@@ -199,6 +281,15 @@ model User {
   sentCommunications      Communication[]        @relation("CommunicationSender")
   auditLogs               AuditLog[]             @relation("AuditActor")
   impersonatedAuditLogs   AuditLog[]             @relation("AuditImpersonator")
+
+  // V3 Campaign Relations
+  createdCampaigns        Campaign[]             @relation("CampaignCreator")
+  coordinatedRegions      CampaignRegion[]       @relation("CampaignRegionCoordinator")
+  picActivities           CampaignActivity[]     @relation("CampaignActivityPic")
+  fieldExecutions         FieldExecution[]       @relation("FieldExecutionOperator")
+  reportedIssues          IssueIncident[]        @relation("IssueReporter")
+  requestedApprovals      Approval[]             @relation("ApprovalRequester")
+  decidedApprovals        Approval[]             @relation("ApprovalApprover")
 
   @@index([organizationId])
   @@index([platformRole])
@@ -440,4 +531,201 @@ model AuditLog {
   @@index([entityName, entityId])
   @@index([impersonatorId])
   @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------------------
+// V3 CAMPAIGN MANAGEMENT CORE (MySQL — 12 Tahap, Wilayah, Target, Eksekusi, Issue & Approval)
+// ---------------------------------------------------------------------------
+
+model Campaign {
+  id             String         @id @default(uuid()) @db.Char(36)
+  organizationId String         @map("organization_id") @db.Char(36)
+  code           String         @db.VarChar(64)
+  name           String         @db.VarChar(191)
+  description    String?        @db.Text
+  status         CampaignStatus @default(CREATION)
+  startDate      DateTime       @map("start_date")
+  endDate        DateTime       @map("end_date")
+  totalBudget    BigInt         @default(0) @map("total_budget")
+  createdBy      String         @map("created_by") @db.Char(36)
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  creator      User               @relation("CampaignCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  regions      CampaignRegion[]
+  targets      CampaignTarget[]
+  activities   CampaignActivity[]
+  issues       IssueIncident[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, status])
+  @@map("campaigns")
+}
+
+model CampaignRegion {
+  id              String                 @id @default(uuid()) @db.Char(36)
+  organizationId  String                 @map("organization_id") @db.Char(36)
+  campaignId      String                 @map("campaign_id") @db.Char(36)
+  unitId          String?                @map("unit_id") @db.Char(36)
+  coordinatorId   String?                @map("coordinator_id") @db.Char(36)
+  geoCode         String                 @map("geo_code") @db.VarChar(32)
+  geoName         String                 @map("geo_name") @db.VarChar(191)
+  allocatedBudget BigInt                 @default(0) @map("allocated_budget")
+  status          RegionAssignmentStatus @default(ASSIGNED)
+  createdAt       DateTime               @default(now()) @map("created_at")
+  updatedAt       DateTime               @updatedAt @map("updated_at")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  campaign     Campaign           @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  unit         OrgUnit?           @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  coordinator  User?              @relation("CampaignRegionCoordinator", fields: [coordinatorId], references: [id], onDelete: SetNull)
+  targets      CampaignTarget[]
+  activities   CampaignActivity[]
+
+  @@unique([campaignId, geoCode])
+  @@index([organizationId, campaignId])
+  @@index([unitId])
+  @@map("campaign_regions")
+}
+
+model CampaignTarget {
+  id               String      @id @default(uuid()) @db.Char(36)
+  organizationId   String      @map("organization_id") @db.Char(36)
+  campaignId       String      @map("campaign_id") @db.Char(36)
+  campaignRegionId String?     @map("campaign_region_id") @db.Char(36)
+  unitId           String?     @map("unit_id") @db.Char(36)
+  level            TargetLevel @default(CAMPAIGN)
+  metricName       String      @map("metric_name") @db.VarChar(120)
+  targetValue      Int         @map("target_value")
+  achievedValue    Int         @default(0) @map("achieved_value")
+  unitLabel        String      @default("orang") @map("unit_label") @db.VarChar(50)
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  campaign       Campaign        @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignRegion CampaignRegion? @relation(fields: [campaignRegionId], references: [id], onDelete: SetNull)
+  unit           OrgUnit?        @relation(fields: [unitId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, campaignId])
+  @@index([campaignRegionId])
+  @@map("campaign_targets")
+}
+
+model CampaignActivity {
+  id               String         @id @default(uuid()) @db.Char(36)
+  organizationId   String         @map("organization_id") @db.Char(36)
+  campaignId       String         @map("campaign_id") @db.Char(36)
+  campaignRegionId String?        @map("campaign_region_id") @db.Char(36)
+  unitId           String?        @map("unit_id") @db.Char(36)
+  picUserId        String?        @map("pic_user_id") @db.Char(36)
+  title            String         @db.VarChar(191)
+  location         String?        @db.VarChar(255)
+  scheduledAt      DateTime       @map("scheduled_at")
+  status           ActivityStatus @default(DRAFT)
+  notes            String?        @db.Text
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  campaign       Campaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignRegion CampaignRegion?  @relation(fields: [campaignRegionId], references: [id], onDelete: SetNull)
+  unit           OrgUnit?         @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  picUser        User?            @relation("CampaignActivityPic", fields: [picUserId], references: [id], onDelete: SetNull)
+  executions     FieldExecution[]
+  issues         IssueIncident[]
+
+  @@index([organizationId, campaignId, status])
+  @@index([unitId])
+  @@map("campaign_activities")
+}
+
+model FieldExecution {
+  id             String          @id @default(uuid()) @db.Char(36)
+  organizationId String          @map("organization_id") @db.Char(36)
+  activityId     String          @map("activity_id") @db.Char(36)
+  operatorId     String          @map("operator_id") @db.Char(36)
+  status         ExecutionStatus @default(CHECKED_IN)
+  checkInAt      DateTime        @default(now()) @map("check_in_at")
+  checkOutAt     DateTime?       @map("check_out_at")
+  checkInLat     Float?          @map("check_in_lat")
+  checkInLng     Float?          @map("check_in_lng")
+  summary        String?         @db.Text
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  activity     CampaignActivity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  operator     User             @relation("FieldExecutionOperator", fields: [operatorId], references: [id], onDelete: Restrict)
+  evidences    FieldEvidence[]
+
+  @@index([organizationId, activityId])
+  @@index([operatorId])
+  @@map("field_executions")
+}
+
+model FieldEvidence {
+  id             String   @id @default(uuid()) @db.Char(36)
+  organizationId String   @map("organization_id") @db.Char(36)
+  executionId    String   @map("execution_id") @db.Char(36)
+  fileKey        String   @map("file_key") @db.VarChar(512)
+  mimeType       String   @map("mime_type") @db.VarChar(100)
+  caption        String?  @db.VarChar(255)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  execution    FieldExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, executionId])
+  @@map("field_evidences")
+}
+
+model IssueIncident {
+  id             String        @id @default(uuid()) @db.Char(36)
+  organizationId String        @map("organization_id") @db.Char(36)
+  campaignId     String?       @map("campaign_id") @db.Char(36)
+  activityId     String?       @map("activity_id") @db.Char(36)
+  unitId         String?       @map("unit_id") @db.Char(36)
+  reportedBy     String        @map("reported_by") @db.Char(36)
+  title          String        @db.VarChar(191)
+  description    String        @db.Text
+  severity       IssueSeverity @default(MEDIUM)
+  status         IssueStatus   @default(OPEN)
+  resolutionNote String?       @map("resolution_note") @db.Text
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  campaign     Campaign?         @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  activity     CampaignActivity? @relation(fields: [activityId], references: [id], onDelete: SetNull)
+  unit         OrgUnit?          @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  reporter     User              @relation("IssueReporter", fields: [reportedBy], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, status, severity])
+  @@index([unitId])
+  @@map("issue_incidents")
+}
+
+model Approval {
+  id             String         @id @default(uuid()) @db.Char(36)
+  organizationId String         @map("organization_id") @db.Char(36)
+  entityType     String         @map("entity_type") @db.VarChar(64)
+  entityId       String         @map("entity_id") @db.Char(64)
+  requesterId    String         @map("requester_id") @db.Char(36)
+  approverId     String?        @map("approver_id") @db.Char(36)
+  status         ApprovalStatus @default(PENDING)
+  notes          String?        @db.Text
+  decisionNote   String?        @map("decision_note") @db.Text
+  decidedAt      DateTime?      @map("decided_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  requester    User         @relation("ApprovalRequester", fields: [requesterId], references: [id], onDelete: Restrict)
+  approver     User?        @relation("ApprovalApprover", fields: [approverId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status])
+  @@index([entityType, entityId])
+  @@map("approvals")
 }

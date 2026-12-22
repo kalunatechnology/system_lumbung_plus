@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1320" width="1600" height="1320" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2E5B42"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="1320" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <rect x="32" y="24" width="1536" height="88" rx="14" fill="#1F2328"/>
+  <text x="60" y="60" fill="#FFFFFF" font-size="22" font-weight="700">Peta Kegunaan &amp; Alur Kerja Masing-Masing Role — Sistem Lumbung Plus (V3)</text>
+  <text x="60" y="88" fill="#CBD5E1" font-size="13.5">Prinsip Utama: Role = Tindakan (Permissions)  ·  Unit Penempatan = Cakupan Data (Level 0, 1, 2, dst.)  ·  Maker–Checker (Anti-Self-Approval)  ·  Paritas Web &amp; Android</text>
+
+  <!-- ===================================================================== -->
+  <!-- BAGIAN 1: KEGUNAAN 13 ROLE TENANT + 3 ROLE PLATFORM (4 LAPISAN)       -->
+  <!-- ===================================================================== -->
+  <text x="36" y="142" fill="#0F172A" font-size="15" font-weight="700" letter-spacing="0.5">BAGIAN 1 · KEGUNAAN MASING-MASING ROLE BERDASARKAN LAPISAN WEWENANG</text>
+
+  <!-- LAYER 0: PLATFORM SAAS -->
+  <rect x="32" y="156" width="1536" height="114" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="32" y="156" width="190" height="114" rx="12" fill="#334155"/>
+  <text x="52" y="200" fill="#94A3B8" font-size="11" font-weight="700">LAYER 0 · GLOBAL</text>
+  <text x="52" y="222" fill="#FFFFFF" font-size="15" font-weight="700">Platform SaaS</text>
+  <text x="52" y="242" fill="#CBD5E1" font-size="11.5">3 Role · Lintas Tenant</text>
+
+  <g filter="url(#shadow)">
+    <rect x="242" y="172" width="420" height="82" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="258" y="196" fill="#0F172A" font-size="13.5" font-weight="700">PLATFORM_OWNER</text>
+    <text x="258" y="216" fill="#475569" font-size="12">Onboarding organisasi/tenant baru, ubah paket &amp; kuota,</text>
+    <text x="258" y="234" fill="#475569" font-size="12">suspend/aktifkan tenant, impersonation ter-audit, audit global.</text>
+
+    <rect x="682" y="172" width="420" height="82" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="698" y="196" fill="#0F172A" font-size="13.5" font-weight="700">BILLING_ADMIN</text>
+    <text x="698" y="216" fill="#475569" font-size="12">Kelola paket langganan SaaS, kuota user/unit &amp; status tenant.</text>
+    <text x="698" y="234" fill="#B42318" font-size="11.5" font-weight="600">Ditolak (403): Impersonation akun tenant.</text>
+
+    <rect x="1122" y="172" width="426" height="82" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="1138" y="196" fill="#0F172A" font-size="13.5" font-weight="700">PLATFORM_SUPPORT</text>
+    <text x="1138" y="216" fill="#475569" font-size="12">Lihat daftar tenant, audit global &amp; impersonation ter-audit.</text>
+    <text x="1138" y="234" fill="#B42318" font-size="11.5" font-weight="600">Ditolak (403): Ubah paket langganan &amp; kuota.</text>
+  </g>
+
+  <!-- LAYER 1: PUSAT / ORGANISASI -->
+  <rect x="32" y="284" width="1536" height="134" rx="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <rect x="32" y="284" width="190" height="134" rx="12" fill="#1E3A8A"/>
+  <text x="52" y="332" fill="#93C5FD" font-size="11" font-weight="700">LAYER 1 · ORG</text>
+  <text x="52" y="354" fill="#FFFFFF" font-size="15" font-weight="700">Pusat Organisasi</text>
+  <text x="52" y="374" fill="#DBEAFE" font-size="11.5">5 Role · Seluruh Unit</text>
+
+  <g filter="url(#shadow)">
+    <rect x="242" y="298" width="248" height="106" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="256" y="320" fill="#1E3A8A" font-size="13" font-weight="700">SUPER_ADMIN</text>
+    <text x="256" y="338" fill="#475569" font-size="11.5">Kendali penuh organisasi (*).</text>
+    <text x="256" y="354" fill="#475569" font-size="11.5">Buat Level 0/1, atur role,</text>
+    <text x="256" y="370" fill="#475569" font-size="11.5">tunjuk Admin Wilayah &amp;</text>
+    <text x="256" y="386" fill="#475569" font-size="11.5">pantau semua kawasan.</text>
+
+    <rect x="504" y="298" width="252" height="106" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="518" y="320" fill="#1E3A8A" font-size="13" font-weight="700">CAMPAIGN_MANAGER</text>
+    <text x="518" y="338" fill="#475569" font-size="11.5">Buat kampanye 12 tahap,</text>
+    <text x="518" y="354" fill="#475569" font-size="11.5">wilayah, target &amp; aktivitas.</text>
+    <text x="518" y="370" fill="#475569" font-size="11.5">Ajukan approval rencana.</text>
+    <text x="518" y="386" fill="#B45309" font-size="11" font-weight="600">Maker (tidak bisa approve sendiri)</text>
+
+    <rect x="770" y="298" width="252" height="106" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="784" y="320" fill="#1E3A8A" font-size="13" font-weight="700">CAMPAIGN_DIRECTOR</text>
+    <text x="784" y="338" fill="#475569" font-size="11.5">Setujui / tolak rencana</text>
+    <text x="784" y="354" fill="#475569" font-size="11.5">kampanye &amp; realokasi,</text>
+    <text x="784" y="370" fill="#475569" font-size="11.5">tutup kampanye (CLOSED).</text>
+    <text x="784" y="386" fill="#2E5B42" font-size="11" font-weight="600">Checker / Approver Kampanye</text>
+
+    <rect x="1036" y="298" width="252" height="106" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="1050" y="320" fill="#1E3A8A" font-size="13" font-weight="700">FINANCE_APPROVER</text>
+    <text x="1050" y="338" fill="#475569" font-size="11.5">Setujui / tolak pos anggaran,</text>
+    <text x="1050" y="354" fill="#475569" font-size="11.5">adendum pagu, transfer &amp;</text>
+    <text x="1050" y="370" fill="#475569" font-size="11.5">eskalasi over-budget.</text>
+    <text x="1050" y="386" fill="#2E5B42" font-size="11" font-weight="600">Checker / Approver Keuangan</text>
+
+    <rect x="1302" y="298" width="246" height="106" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="1316" y="320" fill="#1E3A8A" font-size="13" font-weight="700">MANAJEMEN (M&amp;E)</text>
+    <text x="1316" y="338" fill="#475569" font-size="11.5">Pantau KPI eksekutif,</text>
+    <text x="1316" y="354" fill="#475569" font-size="11.5">evaluasi target M&amp;E, baca</text>
+    <text x="1316" y="370" fill="#475569" font-size="11.5">laporan &amp; ekspor CSV aman</text>
+    <text x="1316" y="386" fill="#64748B" font-size="11" font-weight="600">(PII otomatis termasking)</text>
+  </g>
+
+  <!-- LAYER 2: WILAYAH & SUB-UNIT -->
+  <rect x="32" y="432" width="1536" height="142" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.2"/>
+  <rect x="32" y="432" width="190" height="142" rx="12" fill="#2E5B42"/>
+  <text x="52" y="480" fill="#A7F3D0" font-size="11" font-weight="700">LAYER 2 · UNIT_TREE</text>
+  <text x="52" y="502" fill="#FFFFFF" font-size="15" font-weight="700">Wilayah &amp; Unit</text>
+  <text x="52" y="522" fill="#D1FAE5" font-size="11.5">5 Role · Fleksibel Level</text>
+  <text x="52" y="540" fill="#A7F3D0" font-size="10.5">(Cakupan = Unit + Turunan)</text>
+
+  <g filter="url(#shadow)">
+    <rect x="242" y="446" width="248" height="114" rx="10" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="256" y="468" fill="#065F46" font-size="13" font-weight="700">ADMIN_WILAYAH</text>
+    <text x="256" y="486" fill="#475569" font-size="11.5">Buat sub-unit (Level N+1)</text>
+    <text x="256" y="502" fill="#475569" font-size="11.5">&amp; kelola user di kawasannya.</text>
+    <text x="256" y="520" fill="#B42318" font-size="11" font-weight="600">Ditolak (403): Buat Root,</text>
+    <text x="256" y="535" fill="#B42318" font-size="11" font-weight="600">beri role Pusat/SUPER_ADMIN.</text>
+
+    <rect x="504" y="446" width="252" height="114" rx="10" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="518" y="468" fill="#065F46" font-size="13" font-weight="700">KOORDINATOR (Wil/Unit)</text>
+    <text x="518" y="486" fill="#475569" font-size="11.5">Atur aktivitas, bagi tugas tim,</text>
+    <text x="518" y="502" fill="#475569" font-size="11.5">kelola stok &amp; distribusi logistik,</text>
+    <text x="518" y="518" fill="#475569" font-size="11.5">agenda &amp; tangani kendala.</text>
+    <text x="518" y="536" fill="#B45309" font-size="11" font-weight="600">Tidak memverifikasi laporan (SoD)</text>
+
+    <rect x="770" y="446" width="252" height="114" rx="10" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="784" y="468" fill="#065F46" font-size="13" font-weight="700">SEKRETARIS (Wil/Unit)</text>
+    <text x="784" y="486" fill="#475569" font-size="11.5">Kelola agenda, komunikasi unit</text>
+    <text x="784" y="502" fill="#475569" font-size="11.5">&amp; input Bank Data Warga (PII).</text>
+    <text x="784" y="520" fill="#B45309" font-size="11" font-weight="600">Maker Data Warga (allowPii=true)</text>
+    <text x="784" y="536" fill="#B42318" font-size="11" font-weight="600">Ditolak (403): Akses Anggaran.</text>
+
+    <rect x="1036" y="446" width="252" height="114" rx="10" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="1050" y="468" fill="#065F46" font-size="13" font-weight="700">BENDAHARA (Wil/Unit)</text>
+    <text x="1050" y="486" fill="#475569" font-size="11.5">Buat pos DRAFT → Ajukan,</text>
+    <text x="1050" y="502" fill="#475569" font-size="11.5">Ikat Dana (Komitmen), LPJ,</text>
+    <text x="1050" y="518" fill="#475569" font-size="11.5">Storno, Adendum &amp; Transfer.</text>
+    <text x="1050" y="536" fill="#B45309" font-size="11" font-weight="600">Maker Keuangan · Ditolak Data Warga</text>
+
+    <rect x="1302" y="446" width="246" height="114" rx="10" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="1316" y="468" fill="#065F46" font-size="13" font-weight="700">FIELD_SUPERVISOR</text>
+    <text x="1316" y="486" fill="#475569" font-size="11.5">Verifikator independen:</text>
+    <text x="1316" y="502" fill="#475569" font-size="11.5">Minta REVISION / VALIDATED</text>
+    <text x="1316" y="518" fill="#475569" font-size="11.5">laporan &amp; Verifikasi Data Warga.</text>
+    <text x="1316" y="536" fill="#2E5B42" font-size="11" font-weight="600">Checker Laporan &amp; PII (allowPii)</text>
+  </g>
+
+  <!-- LAYER 3: LAPANGAN & EKSTERNAL -->
+  <rect x="32" y="588" width="1536" height="112" rx="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.2"/>
+  <rect x="32" y="588" width="190" height="112" rx="12" fill="#92400E"/>
+  <text x="52" y="630" fill="#FDE68A" font-size="11" font-weight="700">LAYER 3 · OWN / EXT</text>
+  <text x="52" y="652" fill="#FFFFFF" font-size="15" font-weight="700">Lapangan &amp; Luar</text>
+  <text x="52" y="672" fill="#FEF3C7" font-size="11.5">3 Role · Eksekusi &amp; Audit</text>
+
+  <g filter="url(#shadow)">
+    <rect x="242" y="602" width="520" height="84" rx="10" fill="#FFFFFF" stroke="#FCD34D"/>
+    <text x="258" y="625" fill="#92400E" font-size="13.5" font-weight="700">OPERATOR (Petugas Lapangan · Web &amp; Android)</text>
+    <text x="258" y="645" fill="#475569" font-size="12">Check-in / Check-out aktivitas APPROVED + foto GPS, update tugas milik sendiri,</text>
+    <text x="258" y="663" fill="#475569" font-size="12">kirim &amp; perbaiki revisi laporan, lapor kendala. Scope: OWN (data sendiri &amp; poskonya).</text>
+
+    <rect x="782" y="602" width="374" height="84" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="798" y="625" fill="#334155" font-size="13.5" font-weight="700">AUDITOR (Eksternal · Read-Only)</text>
+    <text x="798" y="645" fill="#475569" font-size="12">Baca audit trail, Buku Besar Anggaran,</text>
+    <text x="798" y="663" fill="#475569" font-size="12">kampanye &amp; laporan (PII termasking).</text>
+
+    <rect x="1176" y="602" width="372" height="84" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="1192" y="625" fill="#334155" font-size="13.5" font-weight="700">DONOR (Mitra · Read-Only)</text>
+    <text x="1192" y="645" fill="#475569" font-size="12">Baca ringkasan KPI dashboard &amp; capaian</text>
+    <text x="1192" y="663" fill="#475569" font-size="12">kampanye. Ditolak akses Audit &amp; Data Warga.</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- BAGIAN 2: 4 ALUR KERJA UTAMA (END-TO-END ROLE FLOW)                   -->
+  <!-- ===================================================================== -->
+  <text x="36" y="736" fill="#0F172A" font-size="15" font-weight="700" letter-spacing="0.5">BAGIAN 2 · ALUR KERJA ANTAR-ROLE (END-TO-END FLOW &amp; SEGREGATION OF DUTIES)</text>
+
+  <!-- FLOW A: TATA KELOLA STRUKTUR & USER -->
+  <rect x="32" y="752" width="1536" height="118" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+  <rect x="48" y="766" width="230" height="24" rx="6" fill="#E0E7FF"/>
+  <text x="60" y="782" fill="#1E3A8A" font-size="11.5" font-weight="700">FLOW A · STRUKTUR &amp; USER</text>
+
+  <rect x="48" y="800" width="290" height="54" rx="8" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="62" y="822" fill="#1E3A8A" font-size="12.5" font-weight="700">1. SUPER_ADMIN (Level 0)</text>
+  <text x="62" y="840" fill="#475569" font-size="11.5">Buat Wilayah Level 1 &amp; akun Admin Wilayah</text>
+
+  <line x1="338" y1="827" x2="394" y2="827" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <rect x="402" y="800" width="330" height="54" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="416" y="822" fill="#065F46" font-size="12.5" font-weight="700">2. ADMIN_WILAYAH (Level 1)</text>
+  <text x="416" y="840" fill="#475569" font-size="11.5">Buat Sub-Unit Level 2/3 &amp; rekrut tim kawasan</text>
+
+  <line x1="732" y1="827" x2="788" y2="827" stroke="#2E5B42" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <rect x="796" y="800" width="360" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="810" y="822" fill="#0F172A" font-size="12.5" font-weight="700">3. Penempatan Unit = Cakupan Otomatis</text>
+  <text x="810" y="840" fill="#475569" font-size="11.5">Role sama (mis. Sekretaris), beda unit → beda data</text>
+
+  <line x1="1156" y1="827" x2="1212" y2="827" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="1220" y="800" width="332" height="54" rx="8" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="1234" y="822" fill="#991B1B" font-size="12.5" font-weight="700">Guard Keamanan Backend</text>
+  <text x="1234" y="840" fill="#7F1D1D" font-size="11.5">Blokir Admin Wilayah angkat role Pusat / lintas unit</text>
+
+  <!-- FLOW B: KAMPANYE & EKSEKUSI LAPANGAN -->
+  <rect x="32" y="884" width="1536" height="126" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+  <rect x="48" y="898" width="290" height="24" rx="6" fill="#DCFCE7"/>
+  <text x="60" y="914" fill="#166534" font-size="11.5" font-weight="700">FLOW B · KAMPANYE &amp; LAPANGAN (WEB/ANDROID)</text>
+
+  <rect x="48" y="932" width="248" height="62" rx="8" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="62" y="954" fill="#1E3A8A" font-size="12.5" font-weight="700">1. CAMPAIGN_MANAGER</text>
+  <text x="62" y="972" fill="#475569" font-size="11.5">Buat kampanye, target &amp;</text>
+  <text x="62" y="986" fill="#475569" font-size="11.5">ajukan approval rencana</text>
+
+  <line x1="296" y1="963" x2="342" y2="963" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <rect x="350" y="932" width="242" height="62" rx="8" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="364" y="954" fill="#1E3A8A" font-size="12.5" font-weight="700">2. CAMPAIGN_DIRECTOR</text>
+  <text x="364" y="972" fill="#475569" font-size="11.5">Setujui rencana (Maker≠Checker)</text>
+  <text x="364" y="986" fill="#475569" font-size="11.5">&amp; tutup kampanye CLOSED</text>
+
+  <line x1="592" y1="963" x2="638" y2="963" stroke="#2E5B42" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <rect x="646" y="932" width="268" height="62" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="660" y="954" fill="#065F46" font-size="12.5" font-weight="700">3. KOORDINATOR (Wil/Unit)</text>
+  <text x="660" y="972" fill="#475569" font-size="11.5">Set aktivitas APPROVED, bagi</text>
+  <text x="660" y="986" fill="#475569" font-size="11.5">tugas, distribusi logistik unit</text>
+
+  <line x1="914" y1="963" x2="960" y2="963" stroke="#B45309" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+  <rect x="968" y="932" width="268" height="62" rx="8" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="982" y="954" fill="#92400E" font-size="12.5" font-weight="700">4. OPERATOR (Web/Android)</text>
+  <text x="982" y="972" fill="#475569" font-size="11.5">Check-in/out + foto GPS, tugas,</text>
+  <text x="982" y="986" fill="#475569" font-size="11.5">lapor kendala, kirim SUBMITTED</text>
+
+  <line x1="1236" y1="955" x2="1282" y2="955" stroke="#2E5B42" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="1282" y1="974" x2="1236" y2="974" stroke="#B45309" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrowAmber)"/>
+
+  <rect x="1290" y="932" width="262" height="62" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="1304" y="954" fill="#065F46" font-size="12.5" font-weight="700">5. FIELD_SUPERVISOR</text>
+  <text x="1304" y="972" fill="#475569" font-size="11.5">Validasi (VALIDATED) atau</text>
+  <text x="1304" y="986" fill="#B45309" font-size="11.5">Minta Revisi (loop ke Operator)</text>
+
+  <!-- FLOW C: BUDGETING ENGINE STANDAR ARSALYNT -->
+  <rect x="32" y="1024" width="1536" height="126" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+  <rect x="48" y="1038" width="320" height="24" rx="6" fill="#FEF3C7"/>
+  <text x="60" y="1054" fill="#92400E" font-size="11.5" font-weight="700">FLOW C · BUDGETING ENGINE (MAKER–CHECKER)</text>
+
+  <rect x="48" y="1072" width="256" height="62" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="62" y="1094" fill="#065F46" font-size="12.5" font-weight="700">1. BENDAHARA (Maker)</text>
+  <text x="62" y="1112" fill="#475569" font-size="11.5">Buat Pos DRAFT + Policy</text>
+  <text x="62" y="1126" fill="#475569" font-size="11.5">(HARD_STOP) → Ajukan</text>
+
+  <line x1="304" y1="1103" x2="350" y2="1103" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <rect x="358" y="1072" width="258" height="62" rx="8" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="372" y="1094" fill="#1E3A8A" font-size="12.5" font-weight="700">2. FINANCE_APPROVER</text>
+  <text x="372" y="1112" fill="#475569" font-size="11.5">Setujui → ACTIVE (BASELINE)</text>
+  <text x="372" y="1126" fill="#475569" font-size="11.5">atau Tolak dgn alasan (SoD)</text>
+
+  <line x1="616" y1="1103" x2="662" y2="1103" stroke="#2E5B42" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <rect x="670" y="1072" width="300" height="62" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="684" y="1094" fill="#065F46" font-size="12.5" font-weight="700">3. BENDAHARA (Eksekusi Pos)</text>
+  <text x="684" y="1112" fill="#475569" font-size="11.5">Ikat Dana (Komitmen) → Cairkan LPJ</text>
+  <text x="684" y="1126" fill="#475569" font-size="11.5">/ Lepas Sisa / Storno / Adendum / Transfer</text>
+
+  <line x1="970" y1="1103" x2="1016" y2="1103" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="1024" y="1072" width="258" height="62" rx="8" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="1038" y="1094" fill="#0F172A" font-size="12.5" font-weight="700">4. Buku Besar Anggaran</text>
+  <text x="1038" y="1112" fill="#475569" font-size="11.5">Immutable Delta Ledger:</text>
+  <text x="1038" y="1126" fill="#475569" font-size="11.5">Allocated − Committed − Actual</text>
+
+  <line x1="1282" y1="1103" x2="1328" y2="1103" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="1336" y="1072" width="216" height="62" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="1350" y="1094" fill="#334155" font-size="12.5" font-weight="700">5. MANAJEMEN &amp; AUDITOR</text>
+  <text x="1350" y="1112" fill="#475569" font-size="11.5">Pantau realisasi, audit</text>
+  <text x="1350" y="1126" fill="#475569" font-size="11.5">jejak ledger (read-only)</text>
+
+  <!-- FLOW D: BANK DATA WARGA (PII) & EKSPOR AMAN -->
+  <rect x="32" y="1164" width="1536" height="120" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+  <rect x="48" y="1178" width="320" height="24" rx="6" fill="#F3E8FF"/>
+  <text x="60" y="1194" fill="#6B21A8" font-size="11.5" font-weight="700">FLOW D · BANK DATA WARGA (PII) &amp; EKSPOR</text>
+
+  <rect x="48" y="1212" width="330" height="56" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="62" y="1234" fill="#065F46" font-size="12.5" font-weight="700">1. SEKRETARIS (Maker · allowPii=true)</text>
+  <text x="62" y="1252" fill="#475569" font-size="11.5">Input NIK &amp; profil warga per unit → Menunggu Validasi</text>
+
+  <line x1="378" y1="1240" x2="434" y2="1240" stroke="#2E5B42" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <rect x="442" y="1212" width="336" height="56" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="456" y="1234" fill="#065F46" font-size="12.5" font-weight="700">2. FIELD_SUPERVISOR (Checker · allowPii=true)</text>
+  <text x="456" y="1252" fill="#475569" font-size="11.5">Tinjau data warga di kawasannya → klik Verifikasi</text>
+
+  <line x1="778" y1="1240" x2="834" y2="1240" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="842" y="1212" width="336" height="56" rx="8" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="856" y="1234" fill="#1E3A8A" font-size="12.5" font-weight="700">3. MANAJEMEN &amp; DONOR (allowPii=false)</text>
+  <text x="856" y="1252" fill="#475569" font-size="11.5">Lihat agregat KPI &amp; Ekspor CSV aman ([TERMASKING])</text>
+
+  <line x1="1178" y1="1240" x2="1234" y2="1240" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="1242" y="1212" width="310" height="56" rx="8" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="1256" y="1234" fill="#991B1B" font-size="12.5" font-weight="700">Isolasi PII &amp; Modul</text>
+  <text x="1256" y="1252" fill="#7F1D1D" font-size="11.5">Bendahara/Donor/Operator diblokir 403 akses PII</text>
+</svg>

@@ -26,9 +26,12 @@ function buildScopeFilter(user, { ownerField = 'userId', unitField = 'unitId' } 
  * Memastikan user berhak mengakses/menulis ke targetUnitId sesuai unit-tree scope.
  */
 function assertUnitAccess(user, targetUnitId) {
-  if (!targetUnitId) return;
   const scope = user?.effectiveScopeLevel || 'OWN';
   if (scope === 'ORG') return;
+
+  if (!targetUnitId) {
+    throw new AppError('Akses ditolak: role dengan cakupan terbatas wajib menyertakan unitId', 403);
+  }
 
   const allowed = Array.isArray(user?.allowedUnitIds) ? user.allowedUnitIds : [];
   if (!allowed.includes(targetUnitId)) {

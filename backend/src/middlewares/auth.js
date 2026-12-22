@@ -79,9 +79,14 @@ async function authenticate(req, res, next) {
     const requestedRoleId =
       req.headers['x-active-role-id'] || decoded.activeRoleId || null;
 
-    const activeUserRoles = requestedRoleId
-      ? validUserRoles.filter((ur) => ur.roleId === requestedRoleId)
-      : validUserRoles;
+    // Single Active Context: jika tidak diminta eksplisit, kunci ke role utama (isPrimary) atau role pertama
+    const defaultRoleEntry =
+      validUserRoles.find((ur) => ur.isPrimary) || validUserRoles[0] || null;
+    const effectiveRoleId = requestedRoleId || defaultRoleEntry?.roleId || null;
+
+    const activeUserRoles = effectiveRoleId
+      ? validUserRoles.filter((ur) => ur.roleId === effectiveRoleId)
+      : [];
 
     if (requestedRoleId && activeUserRoles.length === 0) {
       throw new AppError('Role aktif yang diminta tidak dimiliki oleh user ini', 403);
@@ -105,7 +110,7 @@ async function authenticate(req, res, next) {
     const requestedUnitId = decoded.activeUnitId || null;
     const relevantScopes = (user.userUnitScopes || []).filter((us) => {
       if (requestedUnitId && us.unitId !== requestedUnitId) return false;
-      if (requestedRoleId && us.roleId && us.roleId !== requestedRoleId) return false;
+      if (effectiveRoleId && us.roleId && us.roleId !== effectiveRoleId) return false;
       return true;
     });
 
@@ -148,6 +153,7 @@ async function authenticate(req, res, next) {
       isPlatformOwner: user.platformRole === 'PLATFORM_OWNER',
       organizationId: user.organizationId,
       roleId: primaryRole?.id || null,
+      activeRoleId: effectiveRoleId,
       roleCode:
         primaryRole?.code ||
         (user.platformRole !== 'NONE' ? user.platformRole : null),

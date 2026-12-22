@@ -7,7 +7,7 @@ const login = asyncHandler(async (req, res) => {
 });
 
 const me = asyncHandler(async (req, res) => {
-  const activeRoleId = req.headers['x-active-role-id'] || null;
+  const activeRoleId = req.headers['x-active-role-id'] || req.user.activeRoleId || null;
   const profile = await authService.getProfile(req.user.id, activeRoleId, req.user.unitId);
   return sendSuccess(res, profile, 'Profil user');
 });
@@ -24,7 +24,7 @@ const changePassword = asyncHandler(async (req, res) => {
 
 const refresh = asyncHandler(async (req, res) => {
   const result = await authService.refreshSession(req.user.id, {
-    activeRoleId: req.headers['x-active-role-id'] || null,
+    activeRoleId: req.headers['x-active-role-id'] || req.user.activeRoleId || null,
     activeUnitId: req.user.unitId || null,
     impersonationSessionId: req.user.impersonationSessionId || null,
   });

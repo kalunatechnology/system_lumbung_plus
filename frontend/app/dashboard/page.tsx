@@ -1,11 +1,21 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/dashboard/Icon";
-import { Card, Eyebrow, ProgressBar, rupiah } from "@/components/dashboard/ui";
+import { Badge, Card, Eyebrow, ProgressBar, rupiah } from "@/components/dashboard/ui";
 import TrendChart from "@/components/dashboard/TrendChart";
+
+type MyTaskRow = {
+  id: string;
+  title: string;
+  description?: string | null;
+  status: "TODO" | "IN_PROGRESS" | "DONE" | "CANCELLED";
+  dueAt?: string | null;
+  unit?: { name: string } | null;
+  event?: { title: string } | null;
+};
 
 type DashboardSummary = {
   totalUsers: number;
@@ -48,60 +58,93 @@ export default function DashboardOverviewPage() {
   const [reports, setReports] = useState<ReportRow[]>([]);
   const [residents, setResidents] = useState<DataRecordRow[]>([]);
   const [budgets, setBudgets] = useState<DataRecordRow[]>([]);
+  const [myTasks, setMyTasks] = useState<MyTaskRow[]>([]);
+  const [updatingTaskId, setUpdatingTaskId] = useState<string | null>(null);
+  const [taskMsg, setTaskMsg] = useState<string | null>(null);
+
+  const TASK_LABEL: Record<MyTaskRow["status"], string> = {
+    TODO: "Belum Mulai",
+    IN_PROGRESS: "Sedang Berjalan",
+    DONE: "Selesai",
+    CANCELLED: "Dibatalkan",
+  };
+
+  const loadDashboard = useCallback(async () => {
+    try {
+      const meRes = await fetch("/api/backend/auth/me");
+      if (meRes.ok) {
+        const meJson = await meRes.json();
+        const platformRole = meJson?.data?.platformRole;
+        if (platformRole && platformRole !== "NONE") {
+          router.replace("/dashboard/platform");
+          return;
+        }
+      }
+
+      const [sumRes, unitRes, repRes, resRes, budRes, taskRes] = await Promise.all([
+        fetch("/api/backend/analytics/dashboard"),
+        fetch("/api/backend/admin/units"),
+        fetch("/api/backend/reports"),
+        fetch("/api/backend/data?category=RESIDENT"),
+        fetch("/api/backend/data?category=BUDGET"),
+        fetch("/api/backend/ops/tasks?mine=true"),
+      ]);
+
+      if (sumRes.ok) {
+        const j = await sumRes.json();
+        if (j.success) setSummary(j.data);
+      }
+      if (unitRes.ok) {
+        const j = await unitRes.json();
+        if (j.success && Array.isArray(j.data)) setUnits(j.data);
+      }
+      if (repRes.ok) {
+        const j = await repRes.json();
+        if (j.success && Array.isArray(j.data)) setReports(j.data);
+      }
+      if (resRes.ok) {
+        const j = await resRes.json();
+        if (j.success && Array.isArray(j.data)) setResidents(j.data);
+      }
+      if (budRes.ok) {
+        const j = await budRes.json();
+        if (j.success && Array.isArray(j.data)) setBudgets(j.data);
+      }
+      if (taskRes.ok) {
+        const j = await taskRes.json();
+        if (j.success && Array.isArray(j.data)) setMyTasks(j.data);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [router]);
 
   useEffect(() => {
-    let active = true;
-    async function load() {
-      try {
-        const meRes = await fetch("/api/backend/auth/me");
-        if (meRes.ok) {
-          const meJson = await meRes.json();
-          const platformRole = meJson?.data?.platformRole;
-          if (platformRole && platformRole !== "NONE") {
-            router.replace("/dashboard/platform");
-            return;
-          }
-        }
+    loadDashboard();
+  }, [loadDashboard]);
 
-        const [sumRes, unitRes, repRes, resRes, budRes] = await Promise.all([
-          fetch("/api/backend/analytics/dashboard"),
-          fetch("/api/backend/admin/units"),
-          fetch("/api/backend/reports"),
-          fetch("/api/backend/data?category=RESIDENT"),
-          fetch("/api/backend/data?category=BUDGET"),
-        ]);
-
-        if (!active) return;
-
-        if (sumRes.ok) {
-          const j = await sumRes.json();
-          if (j.success) setSummary(j.data);
-        }
-        if (unitRes.ok) {
-          const j = await unitRes.json();
-          if (j.success && Array.isArray(j.data)) setUnits(j.data);
-        }
-        if (repRes.ok) {
-          const j = await repRes.json();
-          if (j.success && Array.isArray(j.data)) setReports(j.data);
-        }
-        if (resRes.ok) {
-          const j = await resRes.json();
-          if (j.success && Array.isArray(j.data)) setResidents(j.data);
-        }
-        if (budRes.ok) {
-          const j = await budRes.json();
-          if (j.success && Array.isArray(j.data)) setBudgets(j.data);
-        }
-      } finally {
-        if (active) setLoading(false);
+  async function handleUpdateMyTask(taskId: string, status: MyTaskRow["status"]) {
+    setTaskMsg(null);
+    setUpdatingTaskId(taskId);
+    const prevTasks = myTasks;
+    setMyTasks((curr) => curr.map((t) => (t.id === taskId ? { ...t, status } : t)));
+    try {
+      const res = await fetch(`/api/backend/ops/tasks/${taskId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (!res.ok) {
+        setMyTasks(prevTasks);
+        return;
       }
+      setTaskMsg(`Status tugas diperbarui menjadi "${TASK_LABEL[status]}".`);
+      window.dispatchEvent(new Event("lumbung:refresh-notifications"));
+      setTimeout(() => setTaskMsg(null), 3500);
+    } finally {
+      setUpdatingTaskId(null);
     }
-    load();
-    return () => {
-      active = false;
-    };
-  }, [router]);
+  }
 
   const totalResidents = residents.length;
   const totalUsers = summary?.totalUsers ?? 0;
@@ -191,6 +234,94 @@ export default function DashboardOverviewPage() {
 
   return (
     <div className="space-y-6">
+      {/* Tugas Saya (Khususnya untuk Operator / Petugas Lapangan) */}
+      {myTasks.length > 0 && (() => {
+        const doneCount = myTasks.filter((t) => t.status === "DONE").length;
+        const pct = Math.round((doneCount / myTasks.length) * 100);
+        return (
+          <Card id="tugas-saya" className="p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <Eyebrow>Penugasan Pribadi</Eyebrow>
+                <h2 className="mt-1 text-[16px] font-medium text-[#1F2328]">
+                  Tugas Saya ({doneCount}/{myTasks.length} Selesai · {pct}%)
+                </h2>
+              </div>
+              {taskMsg && (
+                <span className="rounded-lg bg-[#E8F1EC] px-3 py-1 text-[11.5px] font-medium text-[#2E5B42] transition-opacity duration-200">
+                  {taskMsg}
+                </span>
+              )}
+            </div>
+            <ProgressBar value={pct} className="mt-3" />
+            <div className="mt-4 divide-y divide-[#E5E7EB]">
+              {myTasks.map((t) => {
+                const isBusy = updatingTaskId === t.id;
+                const tone =
+                  t.status === "DONE"
+                    ? "green"
+                    : t.status === "IN_PROGRESS"
+                    ? "slate"
+                    : "amber";
+                return (
+                  <div
+                    key={t.id}
+                    className={`py-3.5 flex flex-wrap items-center justify-between gap-3 transition-opacity duration-150 ${
+                      isBusy ? "opacity-60" : "opacity-100"
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[13.5px] font-medium text-[#1F2328]">{t.title}</span>
+                        <Badge tone={tone}>{TASK_LABEL[t.status]}</Badge>
+                      </div>
+                      <div className="text-[11.5px] text-[#6B7480] mt-0.5">
+                        {t.unit?.name || "Unit"} {t.event?.title ? `· Kegiatan: ${t.event.title}` : ""}
+                        {t.dueAt ? ` · Tenggat: ${new Date(t.dueAt).toLocaleDateString("id-ID")}` : ""}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {t.status === "TODO" && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleUpdateMyTask(t.id, "IN_PROGRESS")}
+                          className="h-8 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[11.5px] font-medium text-[#1F2328] hover:bg-[#F4F5F7] transition-colors cursor-pointer"
+                        >
+                          Mulai
+                        </button>
+                      )}
+                      {t.status !== "DONE" && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleUpdateMyTask(t.id, "DONE")}
+                          className="h-8 rounded-lg bg-[#272B30] px-3 text-[11.5px] font-semibold text-white hover:bg-[#1b1e22] transition-colors cursor-pointer"
+                        >
+                          Tandai Selesai
+                        </button>
+                      )}
+                      <select
+                        aria-label={`Status tugas ${t.title}`}
+                        disabled={isBusy}
+                        value={t.status}
+                        onChange={(e) => handleUpdateMyTask(t.id, e.target.value as MyTaskRow["status"])}
+                        className="h-8 rounded-lg border border-[#E5E7EB] bg-white px-2 text-[11.5px] text-[#4B525B] outline-none"
+                      >
+                        <option value="TODO">Belum Mulai</option>
+                        <option value="IN_PROGRESS">Sedang Berjalan</option>
+                        <option value="DONE">Selesai</option>
+                        <option value="CANCELLED">Dibatalkan</option>
+                      </select>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+        );
+      })()}
+
       {/* 4 Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {stats.map((stat) => (

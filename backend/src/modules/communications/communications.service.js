@@ -25,8 +25,10 @@ async function listCommunications(organizationId, user) {
 }
 
 async function createCommunication(organizationId, user, payload) {
+  if (user?.effectiveScopeLevel !== 'ORG') {
+    assertUnitAccess(user, payload.targetUnitId || null);
+  }
   if (payload.targetUnitId) {
-    assertUnitAccess(user, payload.targetUnitId);
     const unit = await prisma.orgUnit.findFirst({ where: { id: payload.targetUnitId, organizationId } });
     if (!unit) throw new AppError('Unit tujuan tidak ditemukan di organisasi ini', 404);
   }

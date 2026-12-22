@@ -3,9 +3,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Icon from "@/components/dashboard/Icon";
 import { Avatar, Badge, Card, Eyebrow } from "@/components/dashboard/ui";
+import { hasPermission } from "@/lib/auth/rbac";
 
 type ResidentRecord = {
   id: string;
+  unitId?: string | null;
+  unit?: { id: string; code: string; name: string } | null;
+  creator?: { id: string; fullName: string } | null;
   payload: {
     nik?: string;
     name?: string;
@@ -18,6 +22,8 @@ type ResidentRecord = {
   };
 };
 
+type UnitOption = { id: string; code: string; name: string; depth?: number; path?: string };
+
 function initialsFrom(name: string) {
   return name
     .split(" ")
@@ -29,8 +35,14 @@ function initialsFrom(name: string) {
 
 export default function DatabaseBankPage() {
   const [records, setRecords] = useState<ResidentRecord[]>([]);
+  const [unitsList, setUnitsList] = useState<UnitOption[]>([]);
+  const [myPermissions, setMyPermissions] = useState<string[]>([]);
+  const [myName, setMyName] = useState<string>("");
   const [loading, setLoading] = useState(true);
+  const canCreateResident = hasPermission(myPermissions, "resident:manage", "resident:create");
+  const canVerifyResident = hasPermission(myPermissions, "resident:manage", "resident:verify");
   const [query, setQuery] = useState("");
+  const [unitFilter, setUnitFilter] = useState("Semua");
   const [province, setProvince] = useState("Semua");
   const [category, setCategory] = useState("Semua");
 
@@ -41,16 +53,40 @@ export default function DatabaseBankPage() {
   const [provInput, setProvInput] = useState("Jawa Barat");
   const [catInput, setCatInput] = useState("Prioritas Tinggi");
   const [need, setNeed] = useState("");
+  const [unitInput, setUnitInput] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/backend/data?category=RESIDENT");
+      const [meRes, res, unRes] = await Promise.all([
+        fetch("/api/backend/auth/me"),
+        fetch("/api/backend/data?category=RESIDENT"),
+        fetch("/api/backend/admin/units"),
+      ]);
+      if (meRes.ok) {
+        const meJson = await meRes.json();
+        if (meJson.success) {
+          if (Array.isArray(meJson.data?.permissions)) {
+            setMyPermissions(meJson.data.permissions);
+          }
+          if (meJson.data?.fullName) {
+            setMyName(meJson.data.fullName);
+          }
+        }
+      }
       const json = await res.json();
       if (json.success && Array.isArray(json.data)) {
         setRecords(json.data);
+      }
+      if (unRes.ok) {
+        const unJson = await unRes.json();
+        if (unJson.success && Array.isArray(unJson.data)) {
+          setUnitsList(unJson.data);
+          if (unJson.data[0]) setUnitInput((prev) => prev || unJson.data[0].id);
+        }
       }
     } finally {
       setLoading(false);
@@ -61,9 +97,38 @@ export default function DatabaseBankPage() {
     loadData();
   }, [loadData]);
 
+  async function handleVerify(record: ResidentRecord) {
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/backend/data/${record.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          payload: {
+            ...record.payload,
+            status: "Terverifikasi",
+          },
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setError(json.message || "Gagal memverifikasi data warga.");
+        return;
+      }
+      setFeedback(`Data warga "${record.payload?.name || "-"}" berhasil diverifikasi.`);
+      await loadData();
+    } catch {
+      setError("Gagal terhubung ke server.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setFeedback(null);
     if (!name.trim() || !nik.trim() || !domicile.trim()) {
       setError("NIK, nama lengkap, dan domisili wajib diisi.");
       return;
@@ -75,6 +140,7 @@ export default function DatabaseBankPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           category: "RESIDENT",
+          unitId: unitInput || null,
           payload: {
             nik: nik.trim(),
             name: name.trim(),
@@ -82,7 +148,7 @@ export default function DatabaseBankPage() {
             province: provInput.trim(),
             category: catInput,
             need: need.trim() || "Asesmen awal",
-            officer: "Petugas Aktif",
+            officer: myName || "Petugas Aktif",
             status: "Menunggu Validasi",
           },
         }),
@@ -92,6 +158,7 @@ export default function DatabaseBankPage() {
         setError(json.message || "Gagal menambah data penduduk.");
         return;
       }
+      setFeedback(`Data warga "${name.trim()}" berhasil ditambahkan (Menunggu Validasi).`);
       setNik("");
       setName("");
       setDomicile("");
@@ -105,9 +172,15 @@ export default function DatabaseBankPage() {
     }
   }
 
+  const sortedUnits = useMemo(
+    () => [...unitsList].sort((a, b) => (a.path || a.code).localeCompare(b.path || b.code)),
+    [unitsList]
+  );
+
   const residents = useMemo(() => {
     return records.map((r) => ({
       id: r.id,
+      unitName: r.unit?.name || "Unit Pusat",
       nik: String(r.payload?.nik || "-"),
       name: String(r.payload?.name || "Tanpa Nama"),
       initials: initialsFrom(String(r.payload?.name || "LP")),
@@ -115,11 +188,15 @@ export default function DatabaseBankPage() {
       province: String(r.payload?.province || "Lainnya"),
       category: String(r.payload?.category || "Umum"),
       need: String(r.payload?.need || "-"),
-      officer: String(r.payload?.officer || "-"),
+      officer: String(r.payload?.officer || r.creator?.fullName || "-"),
       status: String(r.payload?.status || "Menunggu Validasi"),
     }));
   }, [records]);
 
+  const unitNames = useMemo(
+    () => ["Semua", ...Array.from(new Set(residents.map((r) => r.unitName)))],
+    [residents]
+  );
   const provinces = useMemo(
     () => ["Semua", ...Array.from(new Set(residents.map((r) => r.province)))],
     [residents]
@@ -132,16 +209,18 @@ export default function DatabaseBankPage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return residents.filter((r) => {
+      if (unitFilter !== "Semua" && r.unitName !== unitFilter) return false;
       if (province !== "Semua" && r.province !== province) return false;
       if (category !== "Semua" && r.category !== category) return false;
       if (!q) return true;
       return (
         r.name.toLowerCase().includes(q) ||
         r.nik.toLowerCase().includes(q) ||
-        r.domicile.toLowerCase().includes(q)
+        r.domicile.toLowerCase().includes(q) ||
+        r.unitName.toLowerCase().includes(q)
       );
     });
-  }, [residents, query, province, category]);
+  }, [residents, query, unitFilter, province, category]);
 
   const verifiedCount = residents.filter((r) => r.status === "Terverifikasi").length;
   const pendingCount = residents.length - verifiedCount;
@@ -187,24 +266,32 @@ export default function DatabaseBankPage() {
 
       {/* Table Card */}
       <Card className="p-6">
+        {(error || feedback) && (
+          <div className="mb-4 rounded-lg border border-[#E5E7EB] bg-[#FAFAFB] px-4 py-2.5 text-[12.5px]">
+            {error && <p className="text-[#B42318]">{error}</p>}
+            {feedback && <p className="text-[#2E5B42]">{feedback}</p>}
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <Eyebrow>Data Terstruktur · RESIDENT</Eyebrow>
+            <Eyebrow>Data Terstruktur · RESIDENT (PII Terkendali)</Eyebrow>
             <h2 className="mt-1 text-[16px] font-medium text-[#1F2328]">
-              Database Bank
+              Bank Data Warga &amp; Pemilih
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowForm((v) => !v)}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#64748B] px-4 text-[12px] font-semibold text-white hover:bg-[#566377] transition-colors cursor-pointer"
-          >
-            <Icon name="plus" size={14} />
-            <span>{showForm ? "Tutup Form" : "Tambah Penduduk"}</span>
-          </button>
+          {canCreateResident && (
+            <button
+              type="button"
+              onClick={() => setShowForm((v) => !v)}
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#272B30] px-4 text-[12px] font-semibold text-white hover:bg-[#1b1e22] transition-colors cursor-pointer"
+            >
+              <Icon name="plus" size={14} />
+              <span>{showForm ? "Tutup Form" : "Tambah Warga"}</span>
+            </button>
+          )}
         </div>
 
-        {showForm && (
+        {showForm && canCreateResident && (
           <form
             onSubmit={handleAdd}
             className="mt-5 rounded-lg border border-[#E5E7EB] bg-[#FAFAFB] p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"
@@ -288,7 +375,23 @@ export default function DatabaseBankPage() {
             {error && (
               <p className="sm:col-span-3 text-[12px] text-[#B42318]">{error}</p>
             )}
-            <div className="sm:col-span-3 flex justify-end">
+            <div>
+              <label className="block text-[11px] font-medium text-[#4B525B] mb-1">
+                Unit / Kawasan Pencatat
+              </label>
+              <select
+                value={unitInput}
+                onChange={(e) => setUnitInput(e.target.value)}
+                className="w-full h-9 rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-[12.5px] outline-none"
+              >
+                {sortedUnits.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {`Level ${u.depth ?? 0} · ${u.name}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="sm:col-span-2 flex justify-end">
               <button
                 type="submit"
                 disabled={saving}
@@ -311,6 +414,19 @@ export default function DatabaseBankPage() {
               className="flex-1 bg-transparent text-[12.5px] text-[#1F2328] placeholder:text-[#9AA3AE] outline-none"
             />
           </label>
+
+          <select
+            aria-label="Filter Unit"
+            value={unitFilter}
+            onChange={(e) => setUnitFilter(e.target.value)}
+            className="h-10 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12.5px] text-[#1F2328] outline-none"
+          >
+            {unitNames.map((u) => (
+              <option key={u} value={u}>
+                {u === "Semua" ? "Semua Unit" : u}
+              </option>
+            ))}
+          </select>
 
           <select
             aria-label="Filter Provinsi"
@@ -345,7 +461,7 @@ export default function DatabaseBankPage() {
               <tr className="border-b border-[#E5E7EB] text-[10px] font-semibold tracking-[0.12em] uppercase text-[#8A94A0]">
                 <th className="py-3 pr-4">ID / NIK</th>
                 <th className="py-3 px-4">Nama Lengkap</th>
-                <th className="py-3 px-4">Domisili</th>
+                <th className="py-3 px-4">Unit &amp; Domisili</th>
                 <th className="py-3 px-4">Kategori / Kebutuhan</th>
                 <th className="py-3 px-4">Petugas</th>
                 <th className="py-3 pl-4">Status Verifikasi</th>
@@ -363,18 +479,36 @@ export default function DatabaseBankPage() {
                       <span className="font-medium text-[#1F2328]">{r.name}</span>
                     </div>
                   </td>
-                  <td className="py-3.5 px-4 text-[#4B525B]">{r.domicile}</td>
+                  <td className="py-3.5 px-4 text-[#4B525B]">
+                    <div className="font-medium text-[#1F2328]">{r.unitName}</div>
+                    <div className="text-[11.5px] text-[#8A94A0]">{r.domicile}</div>
+                  </td>
                   <td className="py-3.5 px-4">
                     <div className="font-medium text-[#1F2328]">{r.category}</div>
                     <div className="text-[11.5px] text-[#8A94A0]">{r.need}</div>
                   </td>
                   <td className="py-3.5 px-4 text-[#4B525B]">{r.officer}</td>
                   <td className="py-3.5 pl-4">
-                    <Badge
-                      tone={r.status === "Terverifikasi" ? "green" : "amber"}
-                    >
-                      {r.status}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge
+                        tone={r.status === "Terverifikasi" ? "green" : "amber"}
+                      >
+                        {r.status}
+                      </Badge>
+                      {canVerifyResident && r.status !== "Terverifikasi" && (
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => {
+                            const raw = records.find((rec) => rec.id === r.id);
+                            if (raw) handleVerify(raw);
+                          }}
+                          className="h-7 rounded-md bg-[#2E5B42] px-2.5 text-[11px] font-medium text-white hover:bg-[#244834] disabled:opacity-60 cursor-pointer"
+                        >
+                          Verifikasi
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

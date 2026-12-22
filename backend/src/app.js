@@ -14,6 +14,9 @@ const opsRoutes = require('./modules/ops/ops.routes');
 const reportsRoutes = require('./modules/reports/reports.routes');
 const communicationsRoutes = require('./modules/communications/communications.routes');
 const analyticsRoutes = require('./modules/analytics/analytics.routes');
+const campaignsRoutes = require('./modules/campaigns/campaigns.routes');
+const notificationsRoutes = require('./modules/notifications/notifications.routes');
+const budgetsRoutes = require('./modules/budgets/budgets.routes');
 
 const app = express();
 
@@ -41,6 +44,9 @@ app.use('/api/ops', opsRoutes);
 app.use('/api/reports', reportsRoutes);
 app.use('/api/communications', communicationsRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/campaigns', campaignsRoutes);
+app.use('/api/notifications', notificationsRoutes);
+app.use('/api/budgets', budgetsRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

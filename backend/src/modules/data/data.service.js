@@ -17,16 +17,16 @@ function assertCategoryPermission(user, category, mode = 'read') {
   if (category === 'BUDGET') {
     const ok =
       mode === 'read'
-        ? hasPerm(user, 'budget:read', 'budget:manage')
-        : hasPerm(user, 'budget:manage');
+        ? hasPerm(user, 'budget:read', 'budget:manage', 'budget:create_line', 'expenses:create', 'expenses:approve')
+        : hasPerm(user, 'budget:manage', 'budget:create_line', 'expenses:create', 'expenses:approve');
     if (!ok) throw new AppError('Akses ditolak: izin kategori BUDGET tidak mencukupi', 403);
     return;
   }
   if (category === 'RESIDENT') {
     const ok =
       mode === 'read'
-        ? hasPerm(user, 'resident:read', 'resident:manage')
-        : hasPerm(user, 'resident:manage');
+        ? hasPerm(user, 'resident:read', 'resident:read_own', 'resident:manage', 'resident:create', 'resident:verify')
+        : hasPerm(user, 'resident:manage', 'resident:create', 'resident:verify');
     if (!ok) throw new AppError('Akses ditolak: izin kategori RESIDENT tidak mencukupi', 403);
     return;
   }
@@ -39,8 +39,8 @@ function assertCategoryPermission(user, category, mode = 'read') {
 
 function getAllowedReadCategories(user) {
   const allowed = [];
-  if (hasPerm(user, 'budget:read', 'budget:manage')) allowed.push('BUDGET');
-  if (hasPerm(user, 'resident:read', 'resident:manage')) allowed.push('RESIDENT');
+  if (hasPerm(user, 'budget:read', 'budget:manage', 'budget:create_line', 'expenses:create', 'expenses:approve')) allowed.push('BUDGET');
+  if (hasPerm(user, 'resident:read', 'resident:read_own', 'resident:manage', 'resident:create', 'resident:verify')) allowed.push('RESIDENT');
   if (hasPerm(user, 'data:read', 'data:manage')) allowed.push('GENERAL');
   return allowed;
 }
@@ -85,8 +85,10 @@ async function createRecord(organizationId, user, payload) {
   assertCategoryPermission(user, payload.category, 'write');
 
   const targetUnitId = payload.unitId || user.unitId || null;
-  if (targetUnitId) {
+  if (user?.effectiveScopeLevel !== 'ORG') {
     assertUnitAccess(user, targetUnitId);
+  }
+  if (targetUnitId) {
     const unit = await prisma.orgUnit.findFirst({ where: { id: targetUnitId, organizationId } });
     if (!unit) throw new AppError('Unit tidak ditemukan di organisasi ini', 404);
   }

@@ -18,7 +18,17 @@ async function getDashboardSummary(organizationId, user) {
     reportsByStatus,
     resourcesSummary,
   ] = await Promise.all([
-    prisma.user.count({ where: { organizationId, isActive: true } }),
+    prisma.user.count({
+      where: {
+        organizationId,
+        isActive: true,
+        ...(user.effectiveScopeLevel === 'UNIT_TREE' || user.effectiveScopeLevel === 'UNIT'
+          ? { userUnitScopes: { some: { unitId: { in: user.allowedUnitIds || [] } } } }
+          : user.effectiveScopeLevel === 'OWN'
+          ? { id: user.id }
+          : {}),
+      },
+    }),
     prisma.orgUnit.count({
       where: {
         organizationId,
@@ -98,7 +108,13 @@ async function exportReports(organizationId, user, { status, from, to } = {}) {
 
 function toCsv(rows, allowPii = false) {
   const headers = ['id', 'status', 'unit', 'author', 'event', 'summary', 'verifier', 'verifiedAt', 'createdAt'];
-  const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+  const escapeCell = (val) => {
+    let str = String(val ?? '');
+    if (/^[=+\-@\t\r]/.test(str)) {
+      str = `'${str}`;
+    }
+    return `"${str.replace(/"/g, '""')}"`;
+  };
 
   const lines = [headers.join(',')];
   for (const r of rows) {

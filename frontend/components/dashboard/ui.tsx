@@ -1,14 +1,16 @@
 import React from "react";
 
 export function Card({
+  id,
   children,
   className = "",
 }: {
+  id?: string;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <div className={`bg-white border border-[#E5E7EB] rounded-xl ${className}`}>
+    <div id={id} className={`bg-white border border-[#E5E7EB] rounded-xl ${className}`}>
       {children}
     </div>
   );

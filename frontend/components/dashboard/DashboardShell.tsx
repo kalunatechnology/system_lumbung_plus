@@ -17,14 +17,15 @@ type NavItem = {
 
 const ALL_TENANT_ROLES = [
   "SUPER_ADMIN",
-  "ADMINISTRATOR",
-  "ADMIN_WILAYAH",
-  "BENDAHARA",
-  "PIC_LOGISTIK",
-  "DATA_VERIFIER",
+  "CAMPAIGN_DIRECTOR",
+  "CAMPAIGN_MANAGER",
+  "FINANCE_APPROVER",
   "MANAJEMEN",
+  "ADMIN_WILAYAH",
   "KOORDINATOR_WILAYAH",
-  "KOORDINATOR",
+  "SEKRETARIS_WILAYAH",
+  "BENDAHARA_WILAYAH",
+  "FIELD_SUPERVISOR",
   "OPERATOR",
   "AUDITOR",
   "DONOR",
@@ -46,53 +47,71 @@ const NAV: NavItem[] = [
     roles: ALL_TENANT_ROLES,
   },
   {
+    href: "/dashboard/kampanye",
+    label: "Kampanye & Wilayah",
+    title: "Manajemen Kampanye 12 Tahap, Aktivitas & Approval",
+    icon: "layers",
+    roles: [
+      "SUPER_ADMIN",
+      "CAMPAIGN_DIRECTOR",
+      "CAMPAIGN_MANAGER",
+      "MANAJEMEN",
+      "KOORDINATOR_WILAYAH",
+      "FIELD_SUPERVISOR",
+      "FINANCE_APPROVER",
+      "OPERATOR",
+      "AUDITOR",
+      "DONOR",
+    ],
+  },
+  {
     href: "/dashboard/organisasi",
     label: "Organisasi & Akses",
     title: "Manajemen Organisasi, Unit, User & Role",
     icon: "users",
-    roles: ["SUPER_ADMIN", "ADMINISTRATOR", "ADMIN_WILAYAH"],
+    roles: ["SUPER_ADMIN", "ADMIN_WILAYAH"],
   },
   {
     href: "/dashboard/tim",
     label: "Manajemen Tim",
     title: "Manajemen Tim",
     icon: "users",
-    roles: ["SUPER_ADMIN", "ADMINISTRATOR", "ADMIN_WILAYAH", "KOORDINATOR_WILAYAH", "KOORDINATOR", "MANAJEMEN"],
+    roles: ["SUPER_ADMIN", "ADMIN_WILAYAH", "CAMPAIGN_MANAGER", "KOORDINATOR_WILAYAH", "SEKRETARIS_WILAYAH"],
   },
   {
     href: "/dashboard/sumber-daya",
     label: "Perencanaan Sumber Daya",
     title: "Perencanaan Sumber Daya",
     icon: "layers",
-    roles: ["SUPER_ADMIN", "ADMINISTRATOR", "ADMIN_WILAYAH", "PIC_LOGISTIK", "KOORDINATOR_WILAYAH", "KOORDINATOR"],
+    roles: ["SUPER_ADMIN", "KOORDINATOR_WILAYAH", "SEKRETARIS_WILAYAH"],
   },
   {
     href: "/dashboard/anggaran",
     label: "Rancangan Anggaran",
     title: "Rancangan Anggaran",
     icon: "wallet",
-    roles: ["SUPER_ADMIN", "ADMINISTRATOR", "BENDAHARA", "MANAJEMEN", "AUDITOR"],
+    roles: ["SUPER_ADMIN", "CAMPAIGN_DIRECTOR", "FINANCE_APPROVER", "BENDAHARA_WILAYAH", "MANAJEMEN", "AUDITOR"],
   },
   {
     href: "/dashboard/database-bank",
-    label: "Database Bank",
-    title: "Database Bank",
+    label: "Bank Data Warga",
+    title: "Bank Data Warga & Pemilih",
     icon: "database",
-    roles: ["SUPER_ADMIN", "ADMINISTRATOR", "ADMIN_WILAYAH", "DATA_VERIFIER", "KOORDINATOR_WILAYAH", "KOORDINATOR", "OPERATOR"],
+    roles: ["SUPER_ADMIN", "SEKRETARIS_WILAYAH", "FIELD_SUPERVISOR"],
   },
   {
     href: "/dashboard/logistik",
     label: "Peta & Logistik Lapangan",
     title: "Peta & Logistik Lapangan",
     icon: "map",
-    roles: ["SUPER_ADMIN", "ADMINISTRATOR", "ADMIN_WILAYAH", "PIC_LOGISTIK", "KOORDINATOR_WILAYAH", "KOORDINATOR", "MANAJEMEN"],
+    roles: ["SUPER_ADMIN", "KOORDINATOR_WILAYAH"],
   },
   {
     href: "/dashboard/laporan",
     label: "Pusat Laporan & Audit",
     title: "Pusat Laporan & Audit",
     icon: "file",
-    roles: ["SUPER_ADMIN", "ADMINISTRATOR", "MANAJEMEN", "KOORDINATOR_WILAYAH", "KOORDINATOR", "OPERATOR", "AUDITOR"],
+    roles: ["SUPER_ADMIN", "CAMPAIGN_DIRECTOR", "CAMPAIGN_MANAGER", "MANAJEMEN", "KOORDINATOR_WILAYAH", "SEKRETARIS_WILAYAH", "FIELD_SUPERVISOR", "OPERATOR", "AUDITOR"],
   },
 ];
 
@@ -135,8 +154,47 @@ export default function DashboardShell({
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<ShellUser>(initialUser || DEFAULT_USER);
+  const [userLoaded, setUserLoaded] = useState(Boolean(initialUser));
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [notifCount, setNotifCount] = useState(0);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifLoading, setNotifLoading] = useState(false);
+  const [notifItems, setNotifItems] = useState<
+    Array<{
+      id: string;
+      priority: "HIGH" | "MEDIUM" | "INFO";
+      fromRole: string;
+      title: string;
+      description: string;
+      actionLabel: string;
+      actionHref: string;
+      count: number;
+    }>
+  >([]);
+
+  async function refreshNotifications() {
+    setNotifLoading(true);
+    try {
+      const r = await fetch("/api/backend/notifications");
+      if (!r.ok) return;
+      const nj = await r.json();
+      if (nj?.success && nj.data) {
+        if (typeof nj.data.unreadCount === "number") setNotifCount(nj.data.unreadCount);
+        if (Array.isArray(nj.data.items)) setNotifItems(nj.data.items);
+      }
+    } finally {
+      setNotifLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    const handler = () => {
+      refreshNotifications();
+    };
+    window.addEventListener("lumbung:refresh-notifications", handler);
+    return () => window.removeEventListener("lumbung:refresh-notifications", handler);
+  }, []);
 
   useEffect(() => {
     if (initialUser) return;
@@ -167,9 +225,22 @@ export default function DashboardShell({
           isPlatformOwner,
           permissions: Array.isArray(me.permissions) ? me.permissions : [],
         });
+        setUserLoaded(true);
 
         // Silent sliding session refresh: perpanjang cookie httpOnly 30 hari di background
         fetch("/api/auth/refresh", { method: "POST" }).catch(() => {});
+
+        if (platformRole === "NONE") {
+          fetch("/api/backend/notifications")
+            .then((r) => (r.ok ? r.json() : null))
+            .then((nj) => {
+              if (active && nj?.success && nj.data) {
+                if (typeof nj.data.unreadCount === "number") setNotifCount(nj.data.unreadCount);
+                if (Array.isArray(nj.data.items)) setNotifItems(nj.data.items);
+              }
+            })
+            .catch(() => {});
+        }
       } catch {
         // Biarkan halaman tampil atau tunggu retry
       }
@@ -184,6 +255,12 @@ export default function DashboardShell({
     () => NAV.filter((item) => item.roles.includes(user.roleCode)),
     [user.roleCode]
   );
+
+  const matchedNav = NAV.find(
+    (n) => pathname === n.href || (n.href !== "/dashboard" && pathname.startsWith(n.href + "/"))
+  );
+  const isAllowedRoute = !matchedNav || visibleNav.some((v) => v.href === matchedNav.href);
+  const homeHref = visibleNav[0]?.href || "/dashboard";
 
   const active =
     visibleNav.find((n) => n.href === pathname) ??
@@ -341,6 +418,28 @@ export default function DashboardShell({
           </div>
 
           <div className="ml-auto flex items-center gap-3">
+            {!user.isPlatformOwner && (
+              <button
+                type="button"
+                onClick={() => {
+                  setNotifOpen(true);
+                  refreshNotifications();
+                }}
+                aria-label="Buka notifikasi"
+                title="Peringatan & Tindak Lanjut Lintas Role"
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#1F2328] hover:bg-[#F4F5F7] transition-colors cursor-pointer"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                {notifCount > 0 && (
+                  <span className="absolute -top-1 -right-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#272B30] px-1 text-[10.5px] font-semibold text-white shadow-sm">
+                    {notifCount}
+                  </span>
+                )}
+              </button>
+            )}
             <span className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#FAFAFB] px-3 py-1.5 text-[11.5px] text-[#4B525B]">
               Role: <strong className="text-[#1F2328]">{user.role}</strong>
             </span>
@@ -358,7 +457,148 @@ export default function DashboardShell({
           </div>
         </header>
 
-        <main className="flex-1 px-4 sm:px-8 py-6 sm:py-8">{children}</main>
+        <main className="flex-1 px-4 sm:px-8 py-6 sm:py-8">
+          {!userLoaded ? (
+            <div className="rounded-xl border border-[#E5E7EB] bg-white p-8 text-center text-[13px] text-[#6B7480]">
+              Memverifikasi hak akses halaman...
+            </div>
+          ) : !isAllowedRoute ? (
+            <div className="mx-auto max-w-lg rounded-xl border border-[#E5E7EB] bg-white p-8 text-center space-y-3">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#B42318]">
+                Akses Ditolak · 403
+              </div>
+              <h2 className="text-[18px] font-semibold text-[#1F2328]">
+                Halaman Tidak Tersedia untuk Role Anda
+              </h2>
+              <p className="text-[13px] text-[#6B7480]">
+                Akun Anda sedang aktif sebagai <strong>{user.role}</strong> ({user.roleCode}) dan
+                tidak memiliki izin untuk mengakses route <code>{pathname}</code>.
+              </p>
+              <div className="pt-2">
+                <Link
+                  href={homeHref}
+                  className="inline-flex h-9 items-center rounded-lg bg-[#272B30] px-4 text-[12px] font-semibold text-white hover:bg-[#1b1e22]"
+                >
+                  Kembali ke Halaman Utama
+                </Link>
+              </div>
+            </div>
+          ) : (
+            children
+          )}
+        </main>
+      </div>
+
+      {/* Slide-Over Notification Drawer (Kanan) dengan transisi halus */}
+      <div
+        aria-hidden={!notifOpen}
+        className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-200 ${
+          notifOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+      >
+        <button
+          type="button"
+          aria-label="Tutup panel notifikasi"
+          onClick={() => setNotifOpen(false)}
+          className="flex-1 bg-black/25 cursor-pointer"
+        />
+        <aside
+          className={`w-[360px] max-w-[92vw] h-full bg-[#F4F5F7] border-l border-[#E5E7EB] shadow-2xl flex flex-col transform transition-transform duration-200 ease-out ${
+            notifOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+            <div className="px-5 py-4 bg-white border-b border-[#E5E7EB] flex items-center justify-between">
+              <div>
+                <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#1F2328]">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                  </svg>
+                  <span>Peringatan</span>
+                </div>
+                <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#6B7480]">
+                  <span className="h-2 w-2 rounded-full bg-[#5E9B78]" />
+                  <span>Waktu Nyata</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={refreshNotifications}
+                  disabled={notifLoading}
+                  title="Muat ulang notifikasi"
+                  className="p-2 rounded-lg text-[#6B7480] hover:bg-[#F1F5F9] hover:text-[#1F2328] cursor-pointer disabled:opacity-50"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                    <polyline points="21 3 21 9 15 9" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNotifOpen(false)}
+                  aria-label="Tutup"
+                  className="p-2 rounded-lg text-[#6B7480] hover:bg-[#F1F5F9] hover:text-[#1F2328] cursor-pointer"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {notifLoading && notifItems.length === 0 ? (
+                <p className="text-[12.5px] text-[#6B7480] text-center py-8">
+                  Memuat peringatan...
+                </p>
+              ) : notifItems.length === 0 ? (
+                <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 text-center text-[12.5px] text-[#6B7480]">
+                  Tidak ada tugas, revisi, atau persetujuan yang menunggu tindakan Anda saat ini.
+                </div>
+              ) : (
+                notifItems.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={item.actionHref}
+                    onClick={() => setNotifOpen(false)}
+                    className="block rounded-xl border border-[#E5E7EB] bg-white p-4 hover:border-[#64748B] transition-colors"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-[#1F2328]">
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            item.priority === "HIGH"
+                              ? "bg-[#B45309]"
+                              : item.priority === "MEDIUM"
+                              ? "bg-[#64748B]"
+                              : "bg-[#5E9B78]"
+                          }`}
+                        />
+                        {item.fromRole}
+                      </span>
+                      <span className="text-[#8A94A0]">Tersinkron</span>
+                    </div>
+                    <div className="mt-1.5 text-[13.5px] font-semibold text-[#1F2328]">
+                      {item.title}
+                    </div>
+                    <p className="mt-1 text-[12px] text-[#6B7480] leading-relaxed">
+                      {item.description}
+                    </p>
+                    <div className="mt-2.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#272B30]">
+                      <span>{item.actionLabel}</span>
+                      <span>→</span>
+                    </div>
+                  </Link>
+                ))
+              )}
+            </div>
+
+            <div className="px-5 py-3 bg-white border-t border-[#E5E7EB] text-center text-[11px] text-[#8A94A0]">
+              Notifikasi tersinkron waktu nyata per role &amp; unit
+            </div>
+          </aside>
       </div>
     </div>
   );
