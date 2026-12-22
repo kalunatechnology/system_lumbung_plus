@@ -158,7 +158,11 @@ export default function BudgetPage() {
   const [fDesc, setFDesc] = useState("");
   const [fType, setFType] = useState<"OPERATING" | "CAPITAL" | "CAMPAIGN">("OPERATING");
   const [fPolicy, setFPolicy] = useState<"HARD_STOP" | "APPROVAL_ESCALATION" | "SOFT_WARNING">("HARD_STOP");
-  const [fYear, setFYear] = useState(String(new Date().getFullYear()));
+  const [fYear, setFYear] = useState("2026");
+
+  useEffect(() => {
+    setFYear(String(new Date().getFullYear()));
+  }, []);
   const [fPlanned, setFPlanned] = useState("");
   const [fUnitId, setFUnitId] = useState("");
 

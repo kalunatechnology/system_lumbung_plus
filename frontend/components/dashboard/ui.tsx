@@ -53,11 +53,13 @@ export function ProgressBar({
   );
 }
 
-type Tone = "green" | "amber" | "slate";
+type Tone = "green" | "amber" | "slate" | "red" | "neutral";
 const TONES: Record<Tone, string> = {
   green: "bg-[#E8F1EC] text-[#3F6B52]",
   amber: "bg-[#F8EDE0] text-[#9A6532]",
   slate: "bg-[#ECEEF1] text-[#5B6574]",
+  red: "bg-[#FDECEC] text-[#B42318]",
+  neutral: "bg-[#ECEEF1] text-[#5B6574]",
 };
 
 export function Badge({
