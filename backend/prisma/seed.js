@@ -798,11 +798,15 @@ async function main() {
   console.log('Seed V3 selesai (3 plan SaaS, 3 akun Platform, 2 organisasi, 13 role inti, 1 kampanye demo). Password default: Password123!');
 }
 
-main()
-  .catch((err) => {
-    console.error('Seed gagal:', err);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+if (require.main === module) {
+  main()
+    .catch((err) => {
+      console.error('Seed gagal:', err);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}
+
+module.exports = { runSeed: main };

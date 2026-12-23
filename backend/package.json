@@ -5,7 +5,11 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js",
+    "start": "node scripts/start-prod.js",
+    "postinstall": "prisma generate",
+    "db:deploy": "node scripts/deploy-db.js",
+    "db:inspect": "node scripts/deploy-db.js --inspect-only",
+    "db:export-sql": "node scripts/export-local-sql.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:push": "prisma db push",
@@ -31,11 +35,11 @@
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.10.0",
     "multer": "^1.4.5-lts.1",
+    "prisma": "^5.22.0",
     "zod": "^3.24.1",
     "mysql2": "^3.11.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.9",
-    "prisma": "^5.22.0"
+    "nodemon": "^3.1.9"
   }
 }
