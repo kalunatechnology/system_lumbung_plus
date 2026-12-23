@@ -32,7 +32,13 @@ if (env.nodeEnv !== 'production' && env.storageDriver === 'local') {
 }
 
 app.get('/health', (req, res) => {
-  res.json({ success: true, service: 'lumbung-plus-backend', status: 'UP' });
+  res.json({
+    success: true,
+    service: 'lumbung-plus-backend',
+    status: 'UP',
+    nodeEnv: env.nodeEnv,
+    dbStatus: global.__lumbungDbStatus || null,
+  });
 });
 
 // Routes sesuai rancangan C4, Use Case, & UI Flow

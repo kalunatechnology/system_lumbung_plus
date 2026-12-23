@@ -1,6 +1,6 @@
 require('dotenv').config();
 const fs = require('fs');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 const path = require('path');
 const prisma = require('../src/config/prisma');
 const { runSeed } = require('../prisma/seed');
@@ -131,18 +131,35 @@ async function importLocalDumpIfNeeded() {
 }
 
 async function deployDb({ inspectOnly = false } = {}) {
+  const status = {
+    startedAt: new Date().toISOString(),
+    nodeEnv: process.env.NODE_ENV || 'development',
+    hasDatabaseUrl: Boolean(process.env.DATABASE_URL),
+    stage: 'init',
+    ok: false,
+    importedDump: false,
+    error: null,
+  };
+  global.__lumbungDbStatus = status;
+
   if (!process.env.DATABASE_URL) {
-    throw new Error('DATABASE_URL belum disetel di environment.');
+    status.stage = 'env-check';
+    status.error = 'DATABASE_URL belum disetel di environment.';
+    throw new Error(status.error);
   }
 
   if (!inspectOnly) {
+    status.stage = 'prisma-db-push';
     console.log('[deploy-db] 1/3 Menyinkronkan schema Prisma ke MySQL (db push)...');
-    execSync('npx --no-install prisma db push --skip-generate', {
+    const prismaCliPath = require.resolve('prisma/build/index.js');
+    execFileSync(process.execPath, [prismaCliPath, 'db', 'push', '--skip-generate'], {
       cwd: BACKEND_ROOT,
       stdio: 'inherit',
     });
 
+    status.stage = 'seed-or-import';
     const imported = await importLocalDumpIfNeeded();
+    status.importedDump = imported;
     if (!imported) {
       console.log('[deploy-db] 2/3 Menjalankan seeder idempoten (prisma/seed.js)...');
       await runSeed();
@@ -151,8 +168,12 @@ async function deployDb({ inspectOnly = false } = {}) {
     }
   }
 
+  status.stage = 'inspect';
   console.log('[deploy-db] 3/3 Memeriksa isi database saat ini...');
   await printDatabaseSummary();
+  status.stage = 'done';
+  status.ok = true;
+  status.finishedAt = new Date().toISOString();
 }
 
 if (require.main === module) {

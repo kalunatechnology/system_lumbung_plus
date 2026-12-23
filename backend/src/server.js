@@ -10,8 +10,20 @@ async function startServer() {
     try {
       await deployDb({ inspectOnly: false });
     } catch (err) {
+      global.__lumbungDbStatus = {
+        ...(global.__lumbungDbStatus || {}),
+        ok: false,
+        error: err?.message || String(err),
+      };
       console.error('[server] Sinkronisasi DB saat boot gagal:', err);
     }
+  } else {
+    global.__lumbungDbStatus = {
+      ok: null,
+      skipped: true,
+      nodeEnv: env.nodeEnv,
+      reason: 'AUTO_DEPLOY_DB hanya aktif saat NODE_ENV=production atau AUTO_DEPLOY_DB=true',
+    };
   }
 
   server = app.listen(env.port, () => {
