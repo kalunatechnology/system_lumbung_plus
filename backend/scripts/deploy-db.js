@@ -137,7 +137,7 @@ async function deployDb({ inspectOnly = false } = {}) {
 
   if (!inspectOnly) {
     console.log('[deploy-db] 1/3 Menyinkronkan schema Prisma ke MySQL (db push)...');
-    execSync('npx prisma db push --skip-generate', {
+    execSync('npx --no-install prisma db push --skip-generate', {
       cwd: BACKEND_ROOT,
       stdio: 'inherit',
     });

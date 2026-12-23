@@ -248,12 +248,49 @@ def main():
     # ------------------------------------------------------------------
     section("BLOK 5: Segregation of Duties Keuangan, Data Warga & PII Masking")
     fin_maker_tok, _ = login("bendahara@demo.lumbungplus.id")
+    fin_app_tok, _ = login("financeapprover@demo.lumbungplus.id")
     data_entry_tok, _ = login("sekretariswilayah@demo.lumbungplus.id")
     donor_tok, _ = login("donor@demo.lumbungplus.id")
     me_tok, _ = login("manajemen@demo.lumbungplus.id")
 
     st, _, _ = req("GET", "/api/data?category=BUDGET", token=fin_maker_tok)
     check("BENDAHARA dapat membaca kategori BUDGET (200)", st == 200, f"HTTP {st}")
+
+    # Uji Budgeting Engine standar Arsalynt (/api/budgets)
+    st, _, b_create = req("POST", "/api/budgets", token=fin_maker_tok, body={
+        "name": "Uji Pos Anggaran Master Suite",
+        "budgetType": "OPERATING",
+        "controlPolicy": "HARD_STOP",
+        "planned": 10000000,
+    })
+    new_budget_id = b_create.get("data", {}).get("id")
+    check("BENDAHARA buat pos anggaran DRAFT (201)", st == 201 and bool(new_budget_id), f"HTTP {st}")
+    if new_budget_id:
+        st, _, _ = req("POST", f"/api/budgets/{new_budget_id}/submit", token=fin_maker_tok, body={})
+        check("BENDAHARA ajukan pos anggaran -> PENDING_APPROVAL (200)", st == 200, f"HTTP {st}")
+
+        st, _, _ = req("POST", f"/api/budgets/{new_budget_id}/decide", token=fin_maker_tok, body={"decision": "APPROVED"})
+        check("Anti-Self-Approval: BENDAHARA ditolak menyetujui posnya sendiri (403)", st == 403, f"HTTP {st}")
+
+        st, _, b_app = req("POST", f"/api/budgets/{new_budget_id}/decide", token=fin_app_tok, body={"decision": "APPROVED", "note": "OK"})
+        check("FINANCE_APPROVER menyetujui pos anggaran -> ACTIVE (200)", st == 200 and b_app.get("data", {}).get("lifecycleStatus") == "ACTIVE", f"HTTP {st}")
+
+        st, _, _ = req("POST", f"/api/budgets/{new_budget_id}/reservations", token=fin_maker_tok, body={
+            "amount": 15000000, "description": "Uji Over-budget HARD_STOP"
+        })
+        check("HARD_STOP menolak komitmen melebihi pagu tersedia (409)", st == 409, f"HTTP {st}")
+
+        st, _, b_res = req("POST", f"/api/budgets/{new_budget_id}/reservations", token=fin_maker_tok, body={
+            "amount": 4000000, "description": "Uji Komitmen Valid"
+        })
+        res_list = b_res.get("data", {}).get("reservations", [])
+        res_id = res_list[0]["id"] if res_list else None
+        check("BENDAHARA ikat dana (komitmen) valid (201)", st == 201 and bool(res_id), f"HTTP {st}")
+        if res_id:
+            st, _, b_lpj = req("POST", f"/api/budgets/{new_budget_id}/reservations/{res_id}/settle", token=fin_maker_tok, body={
+                "action": "RECOGNIZE", "amount": 4000000, "note": "LPJ terverifikasi"
+            })
+            check("Pencairan/LPJ memindahkan Komitmen ke Realisasi (200)", st == 200 and b_lpj.get("data", {}).get("realized") == 4000000, f"HTTP {st}")
 
     st, _, _ = req("GET", "/api/data?category=RESIDENT", token=fin_maker_tok)
     check("BENDAHARA ditolak membaca kategori RESIDENT (403)", st == 403, f"HTTP {st}")

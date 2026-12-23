@@ -2,6 +2,11 @@
 
 > Dokumen ini menggabungkan seluruh panduan testing ke dalam **satu referensi utama** yang sudah sinkron dengan **Arsitektur Kampanye V3 (25 Tabel MySQL, 13 Role Tenant, 3 Role Platform, 10 Halaman Web, dan Aplikasi Android)**.
 >
+> **Referensi Diagram Visual (SVG)** — buka di browser atau VS Code Preview untuk melihat alur secara visual:
+> - [`role_flow_diagram.svg`](file:///d:/projectku/Arsalynt/sistem%20lumbung%20plus/role_flow_diagram.svg) — Peta kegunaan lengkap 13 Role Tenant + 3 Role Platform & 4 *End-to-End Flow*.
+> - [`use_case.svg`](file:///d:/projectku/Arsalynt/sistem%20lumbung%20plus/use_case.svg) — Use Case Diagram aktor ↔ fitur (Kampanye, Budgeting, Bank Data Warga, Laporan).
+> - [`ui_flow.svg`](file:///d:/projectku/Arsalynt/sistem%20lumbung%20plus/ui_flow.svg) — Peta navigasi seluruh halaman Web Next.js 16 & paritas API Android.
+>
 > **Prinsip Paritas Web ↔ Android (*Plek Ketiplek*)**: Seluruh alur, role, pembatasan data, dan fitur di **Android 100% identik dengan Web** karena keduanya memanggil endpoint Express + MySQL yang sama (`/api/auth/*`, `/api/campaigns/*`, `/api/ops/*`, `/api/reports/*`, `/api/data/*`, `/api/admin/*`, `/api/analytics/*`). Perbedaannya hanya pada cara kirim token: Web memakai cookie `httpOnly` lewat `/api/backend/...`, sedangkan Android mengirim header `Authorization: Bearer <JWT>` langsung ke backend.
 
 ---
@@ -57,7 +62,7 @@ python master_test_all.py
 | 6 | `adminwilayah@demo.lumbungplus.id` | Rizky Maulana | `ADMIN_WILAYAH` | Jabar + turunan | `false` | Kelola sub-unit & user di bawah `UNIT-JABAR` saja. **Ditolak (403)**: buat root unit, angkat role Pusat/`SUPER_ADMIN`, atau tempatkan user di luar wilayah |
 | 7 | `koordinator@demo.lumbungplus.id` | Nadia Permata | `KOORDINATOR_WILAYAH` | Jabar + turunan | `false` | Aktivitas, tugas tim, logistik/stok, kendala. **Tidak** memverifikasi laporan (SoD) |
 | 8 | `unitcoord@demo.lumbungplus.id` | Bagus Saputra | `KOORDINATOR_WILAYAH` | Bandung saja | `false` | Role **sama** dengan #7, cakupan lebih sempit (posko) |
-| 9 | `sekretariswilayah@demo.lumbungplus.id` | Ratna Sari | `SEKRETARIS_WILAYAH` | Jabar + turunan | `true` | Agenda, komunikasi, **input data warga (Maker)** (`Database Bank`). Tidak bisa melihat anggaran |
+| 9 | `sekretariswilayah@demo.lumbungplus.id` | Ratna Sari | `SEKRETARIS_WILAYAH` | Jabar + turunan | `true` | Agenda, komunikasi, **input data warga (Maker)** (`Bank Data Warga`). Tidak bisa melihat anggaran |
 | 10 | `sekretarisunit@demo.lumbungplus.id` | Lina Marlina | `SEKRETARIS_WILAYAH` | Bandung saja | `true` | Role **sama** dengan #9, cakupan posko |
 | 11 | `bendahara@demo.lumbungplus.id` | Siti Rahmawati | `BENDAHARA_WILAYAH` | Pusat (semua) | `false` | Input pos anggaran & ajukan persetujuan. Tidak bisa approve sendiri; tidak bisa akses data warga |
 | 12 | `bendaharawilayah@demo.lumbungplus.id` | Bambang Wijaya | `BENDAHARA_WILAYAH` | Jabar + turunan | `false` | Bendahara tingkat Level 1 |
@@ -80,7 +85,7 @@ python master_test_all.py
 
 ### Skenario U1 — Login, Cookie 30 Hari & Navigasi Role
 1. Buka `http://localhost:3000/login`, login sebagai `manager@demo.lumbungplus.id` / `Password123!`.
-2. **Ekspektasi**: Redirect ke `/dashboard`, cookie `httpOnly` `lumbung_session` tersimpan (tidak logout saat refresh/tutup tab). Sidebar menampilkan menu sesuai role `CAMPAIGN_MANAGER` (termasuk **Kampanye & Wilayah**, **Manajemen Tim**, **Pusat Laporan & Audit**; tanpa **Panel Platform** & tanpa **Database Bank**).
+2. **Ekspektasi**: Redirect ke `/dashboard`, cookie `httpOnly` `lumbung_session` tersimpan (tidak logout saat refresh/tutup tab). Sidebar menampilkan menu sesuai role `CAMPAIGN_MANAGER` (termasuk **Kampanye & Wilayah**, **Manajemen Tim**, **Pusat Laporan & Audit**; tanpa **Panel Platform** & tanpa **Bank Data Warga**).
 
 ### Skenario U2 — Kampanye 12 Tahap & Anti-Self-Approval (Maker-Checker)
 1. Masih sebagai `manager@demo.lumbungplus.id`, buka **`/dashboard/kampanye`**.
@@ -106,29 +111,28 @@ python master_test_all.py
 
 ### Skenario U4 — Manajemen Sub-Unit, Anti-Escalation & Logistik
 1. Login sebagai `adminwilayah@demo.lumbungplus.id` (`ADMIN_WILAYAH` Jabar):
-   - Buka **`/dashboard/organisasi`** → hanya melihat `UNIT-JABAR` dan `UNIT-BANDUNG` (tidak melihat `UNIT-JATENG`). Buat sub-unit baru di bawah `UNIT-JABAR` → sukses.
-   - Buka **`/dashboard/tim`** → klik **+ Tambah User** → opsi role `SUPER_ADMIN` tidak muncul (anti-escalation) dan hanya unit Jabar/turunannya yang bisa dipilih.
+   - Buka **`/dashboard/organisasi`** → hanya melihat unit di bawah `UNIT-JABAR` (tanpa `UNIT-JATENG`). Pada tab **Unit Organisasi**, pilih parent & **Tingkat (Level)** (`Level 0..5` atau custom) untuk membuat sub-unit baru.
+   - Pada tab **User & Penugasan**, dropdown Role hanya menampilkan role **Wilayah/Unit & Lapangan** (role Pusat seperti `SUPER_ADMIN`, `CAMPAIGN_DIRECTOR`, `AUDITOR` tidak muncul) dan dropdown Unit berformat `Level N · Nama`.
 2. Login sebagai `koordinator@demo.lumbungplus.id` (Koordinator Jabar):
-   - Buka **`/dashboard/sumber-daya`** → tambah aset baru, ubah stok, dan klik **Catat Distribusi** → stok berkurang otomatis. *(Fungsi PIC Logistik kini bagian dari Koordinator.)*
-3. Login sebagai `adminwilayah@demo.lumbungplus.id` → **`/dashboard/tim`** → **+ Tambah User** → dropdown Role hanya berisi role Wilayah/Unit & Lapangan (tanpa role Pusat) dan dropdown Unit berformat `Level N · Nama`.
+   - Buka **`/dashboard/sumber-daya`** → klik **`+ Tambah Aset`** (pilih **Kategori** dari dropdown atau **`+ Tambah Kategori Baru...`**), klik **`Ubah Stok`** (modal UI), klik **`+ Buat Agenda`** untuk unit yang sama, lalu klik **`Catat Distribusi`** (dropdown **Untuk Kegiatan** otomatis memfilter hanya kegiatan se-unit aset; stok berkurang otomatis).
 
 ### Skenario U5 — Budgeting Standar (Maker–Checker), Pemisahan Data Warga (PII) & Ekspor Aman
 1. **Login sebagai `bendahara@demo.lumbungplus.id` (`BENDAHARA_WILAYAH` — Maker)**:
    - Buka **`/dashboard/anggaran`** → lihat 4 KPI (*Total Pagu*, *Komitmen*, *Realisasi Cair*, *Sisa Tersedia*).
    - Klik **`+ Buat Pos Anggaran`** → isi Nama Pos, Jenis (`OPERATING`/`CAMPAIGN`/`CAPITAL`), Kebijakan Pagu (`HARD_STOP`), Unit, dan Pagu Rencana → klik **`Simpan sebagai Draft`** → pos tampil berstatus `DRAFT`.
    - Klik **`Ajukan`** pada pos `DRAFT` tersebut → status berubah menjadi `PENDING_APPROVAL` *(Anti-Self-Approval: Bendahara tidak bisa menyetujui pengajuannya sendiri)*.
-   - Pada salah satu pos berstatus `ACTIVE`, klik **`Kelola`**:
-     - **Uji Kontrol Pagu (`HARD_STOP`)**: masukkan nominal Komitmen/Ikat Dana yang melebihi *Sisa Tersedia* → klik **`Ikat Dana`** → sistem wajib menolak (`409 Over-budget ditolak`).
+   - Pada salah satu pos berstatus `ACTIVE`, klik **`Kelola`** untuk membuka **Slide-Over Drawer**:
+     - **Uji Kontrol Pagu (`HARD_STOP`)**: masukkan nominal Komitmen/Ikat Dana yang melebihi *Sisa Tersedia* → klik **`Ikat Dana`** → muncul toast error melayang di pojok kanan atas (`409 Over-budget ditolak`).
      - **Uji Komitmen & Pencairan (LPJ)**: masukkan nominal di bawah *Sisa Tersedia* → klik **`Ikat Dana`** → saldo *Komitmen* bertambah dan *Sisa Tersedia* berkurang → klik **`Cairkan / LPJ`** (pindah ke *Realisasi*) atau **`Lepas Sisa`** (kembali ke *Sisa Tersedia*).
-     - **Uji Adendum / Transfer**: ajukan **Adendum Pagu** (`INCREASE`/`DECREASE`) atau buka tab **Antrean Approval & Transfer** untuk mengajukan **Transfer Pagu Antar-Pos** → masuk antrean `PENDING_APPROVAL`.
+     - **Uji Adendum / Storno / Transfer**: ajukan **Adendum Pagu** (`INCREASE`/`DECREASE`), catat **Storno/Reversal**, atau buka tab **Antrean Approval & Transfer** untuk mengajukan **Transfer Pagu Antar-Pos** → masuk antrean `PENDING_APPROVAL`.
    - **Uji Pemisahan Modul**: coba akses `/dashboard/database-bank` langsung di URL → wajib ditolak (**`Akses Ditolak · 403`**).
 2. **Logout → login sebagai `financeapprover@demo.lumbungplus.id` (`FINANCE_APPROVER` — Checker)**:
    - Buka **`/dashboard/anggaran`** → pilih tab **Antrean Approval & Transfer**.
    - Klik **`Setujui`** (atau **`Tolak`** dengan alasan) pada pengajuan Pos Anggaran / Adendum / Transfer dari Bendahara → pos berubah menjadi `ACTIVE` dan saldo pagu diperbarui.
    - Buka tab **Buku Besar Anggaran** → pastikan seluruh pergerakan (`BASELINE`, `COMMITMENT`, `ACTUAL_RECOGNITION`, `BUDGET_REVISION`, `BUDGET_TRANSFER_OUT/IN`) tercatat kronologis dengan `Δ Pagu`, `Δ Komitmen`, dan `Δ Realisasi`.
 3. **Login sebagai `sekretariswilayah@demo.lumbungplus.id` (`SEKRETARIS_WILAYAH` — Maker Data Warga)**:
-   - Buka **`/dashboard/database-bank`** → input data warga baru → sukses. Coba buka `/dashboard/anggaran` → wajib ditolak (`403`).
-   - Logout → login sebagai `supervisor@demo.lumbungplus.id` (`FIELD_SUPERVISOR` — Checker) → buka **`/dashboard/database-bank`** → verifikasi data warga yang diinput Sekretaris (pemisahan Maker–Checker).
+   - Buka menu **Bank Data Warga** (`/dashboard/database-bank`) → klik **`+ Tambah Warga`**, pilih **Unit / Kawasan Pencatat**, isi NIK/nama/domisili → sukses (`Menunggu Validasi`). Coba buka `/dashboard/anggaran` → wajib ditolak (`403`).
+   - Logout → login sebagai `supervisor@demo.lumbungplus.id` (`FIELD_SUPERVISOR` — Checker) → buka **Bank Data Warga** (`/dashboard/database-bank`) → klik **`Verifikasi`** pada baris warga yang diinput Sekretaris (pemisahan Maker–Checker).
 4. **Uji Role Sama, Cakupan Unit Berbeda**:
    - Login sebagai `sekretariswilayah@demo.lumbungplus.id` (Jabar) → melihat unit Jabar & turunannya (`Posko Bandung Raya`).
    - Logout → login sebagai `sekretarisunit@demo.lumbungplus.id` (Bandung) → role sama (`SEKRETARIS_WILAYAH`), tetapi hanya melihat data & unit `Posko Bandung Raya` saja.
@@ -148,7 +152,7 @@ Saat Anda menjalankan `python master_test_all.py`, skrip akan memverifikasi **10
 2. **Blok 2**: Platform SaaS (`PLATFORM_OWNER`, `BILLING_ADMIN`, `PLATFORM_SUPPORT`, Impersonation + Revocation Audit).
 3. **Blok 3**: Tata Kelola Unit-Tree & Anti-Privilege Escalation (`ADMIN_WILAYAH`).
 4. **Blok 4**: **Kampanye V3 (12 Tahap)**, Wilayah, Target, Aktivitas `APPROVED`, Upload Foto Bukti + Check-in/Check-out (`field_evidences`), Kendala, & **Anti-Self-Approval** (`CAMPAIGN_MANAGER` vs `CAMPAIGN_DIRECTOR`).
-5. **Blok 5**: **Segregation of Duties** Keuangan (Bendahara vs `FINANCE_APPROVER`), Data Warga (Sekretaris input vs `FIELD_SUPERVISOR` verifikasi), & **PII Masking** (`DONOR` / `AUDITOR` / `MANAJEMEN`).
+5. **Blok 5**: **Budgeting Engine & Segregation of Duties** (`/api/budgets`: `DRAFT` → `submit` → Anti-Self-Approval → `FINANCE_APPROVER` approve → `HARD_STOP` `409` → Ikat Dana → LPJ `RECOGNIZE`), Data Warga (Sekretaris input vs `FIELD_SUPERVISOR` verifikasi), & **PII Masking** (`DONOR` / `AUDITOR` / `MANAJEMEN`).
 6. **Blok 6**: **Alur Lapangan Web & Android** (Tugas, Upload Foto + Filter MIME, Laporan `SUBMITTED` → `FIELD_SUPERVISOR` `REVISION` → `resubmit` → `VALIDATED`, Komunikasi, Ekspor CSV).
 7. **Blok 7**: **Single Active Context & Switch Context** (`multirole@demo.lumbungplus.id`, Koordinator ↔ Sekretaris).
 8. **Blok 8**: **Isolasi Multi-Tenant 100%** (`LUMBUNG-DEMO` vs `NUSANTARA-ORG`, `presign-download` lintas tenant `403`, Path Traversal `403`).

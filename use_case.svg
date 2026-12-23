@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 860" width="1240" height="860" font-family="Segoe UI, Arial, sans-serif">
   <rect width="1240" height="860" fill="#F8FAFC"/>
-  <text x="36" y="38" font-size="20" font-weight="700" fill="#0F172A">Use Case Diagram V3 — Sistem Manajemen Kampanye Lumbung Plus (18 Role + 3 Platform)</text>
-  <text x="36" y="58" font-size="12.5" fill="#475569">Seluruh garis relasi seragam (#94A3B8) · Segregation of Duties (Maker–Verifier–Approver) · Web &amp; Android</text>
+  <text x="36" y="38" font-size="20" font-weight="700" fill="#0F172A">Use Case Diagram V3 — Sistem Manajemen Kampanye Lumbung Plus (13 Role + 3 Platform)</text>
+  <text x="36" y="58" font-size="12.5" fill="#475569">Prinsip: Role = Tindakan · Unit Penempatan = Cakupan Data (Level 0..5) · Maker–Checker (SoD) · Paritas Web &amp; Android</text>
 
   <!-- System Boundary -->
   <rect x="330" y="76" width="874" height="758" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-  <text x="352" y="102" font-size="13" font-weight="700" fill="#334155">Sistem Lumbung Plus V3 (Express + Prisma MySQL + Next.js + Android)</text>
+  <text x="352" y="102" font-size="13" font-weight="700" fill="#334155">Sistem Lumbung Plus V3 (Express + Prisma MySQL + Next.js 16 + Android)</text>
 
   <!-- Actors (Left) -->
   <g font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">
     <rect x="36" y="114" width="228" height="44" rx="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
-    <text x="150" y="141">Platform Staff (3 Role)</text>
+    <text x="150" y="141">Platform Staff (3 Role Global)</text>
 
     <rect x="36" y="182" width="228" height="44" rx="22" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
-    <text x="150" y="209">Super Admin / Admin Org</text>
+    <text x="150" y="209">Super Admin Organisasi</text>
 
     <rect x="36" y="250" width="228" height="44" rx="22" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
     <text x="150" y="277">Admin Wilayah (UNIT_TREE)</text>
@@ -22,13 +22,13 @@
     <text x="150" y="345">Campaign Director / Manager</text>
 
     <rect x="36" y="386" width="228" height="44" rx="22" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
-    <text x="150" y="413">Finance Maker / Approver</text>
+    <text x="150" y="413">Bendahara / Finance Approver</text>
 
     <rect x="36" y="454" width="228" height="44" rx="22" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
-    <text x="150" y="481">Data Entry / Data Verifier</text>
+    <text x="150" y="481">Sekretaris (Wilayah / Unit)</text>
 
     <rect x="36" y="522" width="228" height="44" rx="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
-    <text x="150" y="549">Koordinator / Unit Coord / Logistik</text>
+    <text x="150" y="549">Koordinator (Wilayah / Unit)</text>
 
     <rect x="36" y="590" width="228" height="44" rx="22" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
     <text x="150" y="617">Field Supervisor (Verifikator)</text>
@@ -37,14 +37,14 @@
     <text x="150" y="685">Operator (Web + Android)</text>
 
     <rect x="36" y="742" width="228" height="44" rx="22" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
-    <text x="150" y="769">M&amp;E / Manajemen / Auditor / Donor</text>
+    <text x="150" y="769">Manajemen (M&amp;E) / Auditor / Donor</text>
   </g>
 
-  <!-- Connectors (Single Uniform Gray Color #94A3B8) -->
+  <!-- Connectors -->
   <g stroke="#94A3B8" stroke-width="1.4" fill="none">
     <!-- Platform -->
     <line x1="264" y1="136" x2="364" y2="140"/>
-    <!-- Super Admin / Admin Org -->
+    <!-- Super Admin -->
     <line x1="264" y1="204" x2="364" y2="198"/>
     <line x1="264" y1="204" x2="364" y2="254"/>
     <line x1="264" y1="204" x2="364" y2="310"/>
@@ -55,20 +55,22 @@
     <line x1="264" y1="340" x2="364" y2="366"/>
     <line x1="264" y1="340" x2="364" y2="422"/>
     <line x1="264" y1="340" x2="364" y2="782"/>
-    <!-- Finance Maker / Approver -->
+    <!-- Bendahara / Finance Approver -->
     <line x1="264" y1="408" x2="364" y2="422"/>
     <line x1="264" y1="408" x2="364" y2="478"/>
-    <!-- Data Entry / Verifier -->
+    <!-- Sekretaris -->
     <line x1="264" y1="476" x2="364" y2="534"/>
-    <!-- Koordinator / Unit / Logistik -->
+    <line x1="264" y1="476" x2="364" y2="590"/>
+    <!-- Koordinator -->
     <line x1="264" y1="544" x2="364" y2="590"/>
     <line x1="264" y1="544" x2="364" y2="646"/>
     <!-- Field Supervisor -->
+    <line x1="264" y1="612" x2="364" y2="534"/>
     <line x1="264" y1="612" x2="364" y2="702"/>
     <!-- Operator -->
     <line x1="264" y1="680" x2="364" y2="646"/>
     <line x1="264" y1="680" x2="364" y2="702"/>
-    <!-- M&E / Manajemen / Auditor / Donor -->
+    <!-- Manajemen / Auditor / Donor -->
     <line x1="264" y1="764" x2="364" y2="782"/>
   </g>
 
@@ -78,31 +80,31 @@
     <text x="386" y="144">UC-00: Kelola Tenant, Paket Kuota SaaS, Audit Global &amp; Impersonation Ter-audit</text>
 
     <rect x="364" y="176" width="810" height="42" rx="21" fill="#F8FAFC" stroke="#94A3B8"/>
-    <text x="386" y="202">UC-01: Login, Cookie Session 30 Hari, Notifikasi Lintas Role &amp; Switch Context</text>
+    <text x="386" y="202">UC-01: Login, Cookie Session 30 Hari, Notifikasi Drawer Lintas Role &amp; Switch Context</text>
 
     <rect x="364" y="232" width="810" height="42" rx="21" fill="#F8FAFC" stroke="#94A3B8"/>
-    <text x="386" y="258">UC-02: Kelola Role V3, Permissions &amp; Audit Trail Organisasi (Khusus Super Admin / Admin Org)</text>
+    <text x="386" y="258">UC-02: Kelola 13 Role Inti, Custom Role, Permissions &amp; Audit Trail (Khusus Super Admin)</text>
 
     <rect x="364" y="288" width="810" height="42" rx="21" fill="#F8FAFC" stroke="#94A3B8"/>
-    <text x="386" y="314">UC-04: Kelola Sub-Unit Tree (path/depth) &amp; Penugasan User Wilayah (Anti-Privilege Escalation)</text>
+    <text x="386" y="314">UC-04: Kelola Struktur Level 0..5 (Unit-Tree) &amp; User Wilayah (Blokir Role Pusat &amp; Lintas Unit)</text>
 
     <rect x="364" y="344" width="810" height="42" rx="21" fill="#E0F2FE" stroke="#0284C7"/>
     <text x="386" y="370">UC-05: Kelola Kampanye 12 Tahap, Wilayah (CampaignRegion), Target &amp; Aktivitas</text>
 
     <rect x="364" y="400" width="810" height="42" rx="21" fill="#DCFCE7" stroke="#16A34A"/>
-    <text x="386" y="426">UC-06: Persetujuan Maker-Checker (Approval Rencana Kampanye &amp; Pengeluaran — Anti-Self-Approval)</text>
+    <text x="386" y="426">UC-06: Persetujuan Maker-Checker Kampanye &amp; Anggaran (Anti-Self-Approval)</text>
 
-    <rect x="364" y="456" width="810" height="42" rx="21" fill="#F8FAFC" stroke="#94A3B8"/>
-    <text x="386" y="482">UC-07A: Kelola Anggaran Kampanye (BUDGET — Finance Maker input, Finance Approver setujui)</text>
+    <rect x="364" y="456" width="810" height="42" rx="21" fill="#FEF3C7" stroke="#D97706"/>
+    <text x="386" y="482">UC-07A: Budgeting Engine (DRAFT→ACTIVE, HARD_STOP, Ikat Dana, LPJ, Adendum, Transfer &amp; Ledger)</text>
 
     <rect x="364" y="512" width="810" height="42" rx="21" fill="#F8FAFC" stroke="#94A3B8"/>
-    <text x="386" y="538">UC-07B: Input &amp; Verifikasi Data Warga/Pemilih (RESIDENT — Data Entry &amp; Data Verifier, PII Terjaga)</text>
+    <text x="386" y="538">UC-07B: Bank Data Warga PII (Sekretaris input/Maker → Field Supervisor verifikasi/Checker)</text>
 
     <rect x="364" y="568" width="810" height="42" rx="21" fill="#F8FAFC" stroke="#94A3B8"/>
-    <text x="386" y="594">UC-08 &amp; UC-11: Kelola Agenda, Penugasan Tim, Logistik/Stok &amp; Komunikasi Unit-Tree</text>
+    <text x="386" y="594">UC-08 &amp; UC-11: Agenda Kegiatan, Tugas Tim, Stok Sumber Daya (Kategori Dropdown &amp; Distribusi Se-Unit)</text>
 
     <rect x="364" y="624" width="810" height="42" rx="21" fill="#E0F2FE" stroke="#0284C7"/>
-    <text x="386" y="650">UC-09: Eksekusi Lapangan (Check-in/Check-out + Foto Bukti, Update Tugas, Lapor Kendala)</text>
+    <text x="386" y="650">UC-09: Eksekusi Lapangan (Check-in/Check-out Aktivitas APPROVED + Foto Bukti &amp; GPS, Tugas, Kendala)</text>
 
     <rect x="364" y="680" width="810" height="42" rx="21" fill="#DCFCE7" stroke="#16A34A"/>
     <text x="386" y="706">UC-10: Kirim Laporan Lapangan, Edit &amp; Kirim Ulang Revisi, &amp; Validasi (Operator ↔ Field Supervisor)</text>

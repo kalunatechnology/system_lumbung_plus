@@ -1,94 +1,103 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Segoe UI, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 760" width="1320" height="760" font-family="Segoe UI, Arial, sans-serif">
   <defs>
     <marker id="uarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
     </marker>
   </defs>
-  <rect width="1280" height="720" fill="#F8FAFC"/>
-  <text x="36" y="40" font-size="20" font-weight="700" fill="#0F172A">UI Flow V3 — Navigasi Web (Next.js 16) &amp; Android (RBAC Dinamis 18 Role)</text>
-  <text x="36" y="60" font-size="12.5" fill="#475569">Menu otomatis menyesuaikan role &amp; permission aktif · Persistent Cookie 30 Hari · Switch Context Multi-Role/Unit</text>
+  <rect width="1320" height="760" fill="#F8FAFC"/>
+  <text x="36" y="40" font-size="20" font-weight="700" fill="#0F172A">UI Flow V3 — Navigasi Website (Next.js 16) &amp; Android (13 Role Inti)</text>
+  <text x="36" y="60" font-size="12.5" fill="#475569">Sidebar &amp; Route Guard 403 otomatis sesuai 13 role · Cookie 30 Hari · Lonceng Notifikasi · Cakupan Unit Level 0..5</text>
 
   <!-- Entry -->
-  <rect x="40" y="100" width="210" height="86" rx="10" fill="#0F172A"/>
-  <text x="145" y="132" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">/login</text>
-  <text x="145" y="152" font-size="11" fill="#CBD5E1" text-anchor="middle">Form Login + Quick-Fill</text>
-  <text x="145" y="168" font-size="11" fill="#CBD5E1" text-anchor="middle">Set httpOnly Cookie 30d</text>
+  <rect x="40" y="96" width="210" height="86" rx="10" fill="#0F172A"/>
+  <text x="145" y="128" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">/login</text>
+  <text x="145" y="148" font-size="11" fill="#CBD5E1" text-anchor="middle">Email + Password / Quick-Fill</text>
+  <text x="145" y="164" font-size="11" fill="#CBD5E1" text-anchor="middle">Set httpOnly Cookie 30d</text>
 
   <!-- Router Gate -->
-  <rect x="300" y="100" width="240" height="86" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
-  <text x="420" y="132" font-size="13" font-weight="700" fill="#0C4A6E" text-anchor="middle">DashboardShell (Auth Guard)</text>
-  <text x="420" y="152" font-size="11" fill="#334155" text-anchor="middle">GET /api/backend/auth/me</text>
-  <text x="420" y="168" font-size="11" fill="#334155" text-anchor="middle">+ Silent /api/auth/refresh</text>
+  <rect x="296" y="96" width="264" height="86" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+  <text x="428" y="126" font-size="13" font-weight="700" fill="#0C4A6E" text-anchor="middle">DashboardShell (Route Guard 403)</text>
+  <text x="428" y="146" font-size="11" fill="#334155" text-anchor="middle">GET /api/backend/auth/me + Notifikasi</text>
+  <text x="428" y="162" font-size="11" fill="#334155" text-anchor="middle">Blokir akses URL langsung jika role ≠ izin</text>
 
   <!-- Platform Branch -->
-  <rect x="610" y="92" width="620" height="100" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
-  <text x="630" y="120" font-size="13" font-weight="700" fill="#92400E">/dashboard/platform — Panel Staf Platform (3 Role Global)</text>
-  <text x="630" y="142" font-size="11.5" fill="#475569">• PLATFORM_OWNER &amp; BILLING_ADMIN: Onboarding Organisasi, Ubah Paket SaaS &amp; Kuota, Suspend/Aktifkan Tenant</text>
-  <text x="630" y="162" font-size="11.5" fill="#475569">• PLATFORM_SUPPORT: Pantau Tenant, Impersonation Ter-audit (wajib alasan &amp; batas waktu), &amp; Audit Global</text>
+  <rect x="610" y="90" width="670" height="98" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="630" y="118" font-size="13" font-weight="700" fill="#92400E">/dashboard/platform — Panel Staf Platform (3 Role Global)</text>
+  <text x="630" y="140" font-size="11.5" fill="#475569">• PLATFORM_OWNER &amp; BILLING_ADMIN: Onboarding Organisasi, Ubah Paket SaaS &amp; Kuota, Suspend/Aktifkan Tenant</text>
+  <text x="630" y="160" font-size="11.5" fill="#475569">• PLATFORM_SUPPORT: Pantau Tenant, Impersonation Ter-audit (wajib alasan &amp; batas waktu), &amp; Audit Global</text>
 
   <!-- Tenant Pages Grid -->
-  <rect x="40" y="236" width="1190" height="310" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-  <text x="62" y="264" font-size="13.5" font-weight="700" fill="#0F172A">Halaman Web Tenant (Terfilter Otomatis oleh Role &amp; Unit-Tree)</text>
+  <rect x="40" y="228" width="1240" height="360" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="62" y="256" font-size="13.5" font-weight="700" fill="#0F172A">9 Halaman Web Tenant (Menu &amp; Data Terfilter Otomatis oleh Role + Unit Level 0..5)</text>
 
   <g font-size="11.5" fill="#1E293B">
-    <rect x="62" y="282" width="265" height="105" rx="8" fill="#F8FAFC" stroke="#94A3B8"/>
-    <text x="76" y="304" font-weight="700">/dashboard (Dasbor Umum)</text>
-    <text x="76" y="324" fill="#475569">KPI scope-filtered, progres unit,</text>
-    <text x="76" y="342" fill="#475569">grafik tren, ringkasan laporan.</text>
-    <text x="76" y="366" font-size="10.5" fill="#0369A1">Semua Role Tenant</text>
+    <rect x="62" y="276" width="282" height="132" rx="8" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="76" y="298" font-weight="700">/dashboard (Dasbor Umum)</text>
+    <text x="76" y="318" fill="#475569">• KPI scope-filtered &amp; progres unit</text>
+    <text x="76" y="336" fill="#475569">• Panel Tugas Saya (update TODO→DONE)</text>
+    <text x="76" y="354" fill="#475569">• Lonceng Notifikasi Drawer lintas role</text>
+    <text x="76" y="390" font-size="10.5" fill="#0369A1">Semua 13 Role Tenant</text>
 
-    <rect x="350" y="282" width="265" height="105" rx="8" fill="#E0F2FE" stroke="#0284C7"/>
-    <text x="364" y="304" font-weight="700">/dashboard/kampanye (BARU V3)</text>
-    <text x="364" y="324" fill="#334155">Siklus 12 tahap, wilayah, target,</text>
-    <text x="364" y="342" fill="#334155">check-in aktivitas, kendala &amp; approval.</text>
-    <text x="364" y="366" font-size="10.5" fill="#0369A1">Director, Manager, Koord, Op, Finance</text>
+    <rect x="364" y="276" width="282" height="132" rx="8" fill="#E0F2FE" stroke="#0284C7"/>
+    <text x="378" y="298" font-weight="700">/dashboard/kampanye (Kampanye &amp; Wilayah)</text>
+    <text x="378" y="318" fill="#334155">• Tabel Paginasi + Workspace 4 Tab</text>
+    <text x="378" y="336" fill="#334155">• Check-in / Check-out + Foto GPS</text>
+    <text x="378" y="354" fill="#334155">• Kendala &amp; Approval Anti-Self-Approval</text>
+    <text x="378" y="390" font-size="10.5" fill="#0369A1">Director, Manager, Koord, Supv, Op, Auditor, Donor</text>
 
-    <rect x="638" y="282" width="265" height="105" rx="8" fill="#F8FAFC" stroke="#94A3B8"/>
-    <text x="652" y="304" font-weight="700">/dashboard/organisasi</text>
-    <text x="652" y="324" fill="#475569">CRUD Unit-Tree (sub-unit),</text>
-    <text x="652" y="342" fill="#475569">kelola Role V3 &amp; multi-role user.</text>
-    <text x="652" y="366" font-size="10.5" fill="#0369A1">Super Admin, Admin, Admin Wilayah</text>
+    <rect x="666" y="276" width="282" height="132" rx="8" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="680" y="298" font-weight="700">/dashboard/organisasi (Organisasi &amp; Akses)</text>
+    <text x="680" y="318" fill="#475569">• Pohon Unit Level 0..5 + Pejabat</text>
+    <text x="680" y="336" fill="#475569">• Tambah/Edit User (Role terkelompok)</text>
+    <text x="680" y="354" fill="#475569">• Admin Wilayah diblokir beri role Pusat</text>
+    <text x="680" y="390" font-size="10.5" fill="#0369A1">Super Admin &amp; Admin Wilayah</text>
 
-    <rect x="926" y="282" width="282" height="105" rx="8" fill="#F8FAFC" stroke="#94A3B8"/>
-    <text x="940" y="304" font-weight="700">/dashboard/tim</text>
-    <text x="940" y="324" fill="#475569">Direktori tim, tambah/edit user,</text>
-    <text x="940" y="342" fill="#475569">buat tugas lapangan &amp; update status.</text>
-    <text x="940" y="366" font-size="10.5" fill="#0369A1">Admin, Manager, Koordinator, Manajemen</text>
+    <rect x="968" y="276" width="290" height="132" rx="8" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="982" y="298" font-weight="700">/dashboard/tim (Manajemen Tim)</text>
+    <text x="982" y="318" fill="#475569">• Direktori tim sesuai cakupan unit</text>
+    <text x="982" y="336" fill="#475569">• Buat tugas lapangan &amp; filter status</text>
+    <text x="982" y="354" fill="#475569">• Role sama + unit beda → data terisolasi</text>
+    <text x="982" y="390" font-size="10.5" fill="#0369A1">Super Admin, Admin Wil, Manager, Koord, Sekr</text>
 
-    <rect x="62" y="408" width="265" height="114" rx="8" fill="#F8FAFC" stroke="#94A3B8"/>
-    <text x="76" y="430" font-weight="700">/dashboard/sumber-daya &amp; logistik</text>
-    <text x="76" y="450" fill="#475569">Stok aset, distribusi/potong stok,</text>
-    <text x="76" y="468" fill="#475569">agenda kegiatan (UC-08 &amp; UC-11).</text>
-    <text x="76" y="492" font-size="10.5" fill="#0369A1">PIC Logistik, Koordinator, Unit Coord</text>
+    <rect x="62" y="428" width="282" height="136" rx="8" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="76" y="450" font-weight="700">/dashboard/sumber-daya &amp; /logistik</text>
+    <text x="76" y="470" fill="#475569">• Tambah Aset (Kategori Dropdown + Custom)</text>
+    <text x="76" y="488" fill="#475569">• Modal Ubah Stok &amp; Buat Agenda</text>
+    <text x="76" y="506" fill="#475569">• Distribusi filter kegiatan se-unit aset</text>
+    <text x="76" y="546" font-size="10.5" fill="#0369A1">Super Admin, Koordinator, Sekretaris (SD)</text>
 
-    <rect x="350" y="408" width="265" height="114" rx="8" fill="#F8FAFC" stroke="#94A3B8"/>
-    <text x="364" y="430" font-weight="700">/dashboard/anggaran</text>
-    <text x="364" y="450" fill="#475569">Pos anggaran kampanye (BUDGET),</text>
-    <text x="364" y="468" fill="#475569">terpisah penuh dari data warga.</text>
-    <text x="364" y="492" font-size="10.5" fill="#0369A1">Finance Maker/Approver, Director, Auditor</text>
+    <rect x="364" y="428" width="282" height="136" rx="8" fill="#FEF3C7" stroke="#D97706"/>
+    <text x="378" y="450" font-weight="700">/dashboard/anggaran (Budgeting Engine)</text>
+    <text x="378" y="470" fill="#475569">• 4 KPI: Pagu, Komitmen, Realisasi, Sisa</text>
+    <text x="378" y="488" fill="#475569">• Draft→Ajukan→Setujui + HARD_STOP</text>
+    <text x="378" y="506" fill="#475569">• Drawer: Ikat Dana, LPJ, Adendum, Storno</text>
+    <text x="378" y="524" fill="#475569">• Tab Approval/Transfer &amp; Buku Besar</text>
+    <text x="378" y="546" font-size="10.5" fill="#92400E">Bendahara (Maker), Finance Approver, Director, Audit</text>
 
-    <rect x="638" y="408" width="265" height="114" rx="8" fill="#F8FAFC" stroke="#94A3B8"/>
-    <text x="652" y="430" font-weight="700">/dashboard/database-bank</text>
-    <text x="652" y="450" fill="#475569">Data warga/pemilih (RESIDENT),</text>
-    <text x="652" y="468" fill="#475569">PII otomatis termasking jika allowPii=false.</text>
-    <text x="652" y="492" font-size="10.5" fill="#0369A1">Data Entry (Maker) &amp; Data Verifier</text>
+    <rect x="666" y="428" width="282" height="136" rx="8" fill="#F8FAFC" stroke="#94A3B8"/>
+    <text x="680" y="450" font-weight="700">/dashboard/database-bank (Bank Data Warga)</text>
+    <text x="680" y="470" fill="#475569">• Input warga per Unit + Filter Unit</text>
+    <text x="680" y="488" fill="#475569">• Tombol Verifikasi oleh Field Supervisor</text>
+    <text x="680" y="506" fill="#475569">• Terisolasi penuh dari Bendahara (403)</text>
+    <text x="680" y="546" font-size="10.5" fill="#0369A1">Super Admin, Sekretaris (Maker), Supervisor</text>
 
-    <rect x="926" y="408" width="282" height="114" rx="8" fill="#DCFCE7" stroke="#16A34A"/>
-    <text x="940" y="430" font-weight="700">/dashboard/laporan</text>
-    <text x="940" y="450" fill="#334155">Kirim laporan, revisi, validasi BPMN,</text>
-    <text x="940" y="468" fill="#334155">ekspor CSV aman &amp; riwayat audit.</text>
-    <text x="940" y="492" font-size="10.5" fill="#15803D">Operator, Field Supervisor, M&amp;E, Auditor</text>
+    <rect x="968" y="428" width="290" height="136" rx="8" fill="#DCFCE7" stroke="#16A34A"/>
+    <text x="982" y="450" font-weight="700">/dashboard/laporan (Pusat Laporan &amp; Audit)</text>
+    <text x="982" y="470" fill="#334155">• Kirim laporan + lampiran foto</text>
+    <text x="982" y="488" fill="#334155">• Modal Minta Revisi &amp; Edit Kirim Ulang</text>
+    <text x="982" y="506" fill="#334155">• Ekspor CSV Aman (PII Termasking)</text>
+    <text x="982" y="546" font-size="10.5" fill="#15803D">Operator, Field Supervisor, Koord, Sekr, M&amp;E, Auditor</text>
   </g>
 
   <!-- Android Parity Box -->
-  <rect x="40" y="572" width="1190" height="110" rx="10" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.5"/>
-  <text x="62" y="600" font-size="13.5" font-weight="700" fill="#14532D">Alur Aplikasi Android (Paritas API Express V3 — Teruji di uji_android/)</text>
-  <text x="62" y="624" font-size="12" fill="#334155">1. Login → Beranda KPI → Switch Context Multi-Role/Unit → 2. Daftar Tugas &amp; Aktivitas APPROVED (Check-in/Check-out)</text>
-  <text x="62" y="646" font-size="12" fill="#334155">3. Upload Foto &amp; Kirim Laporan Lapangan → 4. Lapor Kendala (IssueIncident) → 5. Verifikasi/Revisi (Field Supervisor) &amp; Approval (Director/Approver)</text>
-  <text x="62" y="666" font-size="11.5" fill="#15803D">Seluruh endpoint Android menggunakan API Express + MySQL yang sama persis dengan Web Next.js.</text>
+  <rect x="40" y="612" width="1240" height="114" rx="10" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="62" y="640" font-size="13.5" font-weight="700" fill="#14532D">Alur Aplikasi Android (Paritas API Express V3 — Endpoint Sama Persis dengan Website)</text>
+  <text x="62" y="664" font-size="12" fill="#334155">1. Login (Bearer JWT) → Beranda KPI &amp; Notifikasi → Switch Context Multi-Role/Unit → 2. Tugas Saya &amp; Aktivitas APPROVED (Check-in/out + Foto)</text>
+  <text x="62" y="686" font-size="12" fill="#334155">3. Upload Bukti Foto &amp; Kirim/Revisi Laporan → 4. Lapor Kendala → 5. Verifikasi Supervisor, Approval Director/Approver &amp; Budgeting Engine (/api/budgets)</text>
+  <text x="62" y="708" font-size="11.5" fill="#15803D">Catatan Deploy: Next.js di Vercel terhubung ke Express + MySQL di Hostinger melalui proxy /api/backend/* (BACKEND_API_URL).</text>
 
   <!-- Arrows -->
-  <line x1="250" y1="143" x2="298" y2="143" stroke="#64748B" stroke-width="1.8" marker-end="url(#uarr)"/>
-  <line x1="540" y1="143" x2="608" y2="143" stroke="#64748B" stroke-width="1.8" marker-end="url(#uarr)"/>
-  <line x1="420" y1="186" x2="420" y2="234" stroke="#64748B" stroke-width="1.8" marker-end="url(#uarr)"/>
+  <line x1="250" y1="139" x2="294" y2="139" stroke="#64748B" stroke-width="1.8" marker-end="url(#uarr)"/>
+  <line x1="560" y1="139" x2="608" y2="139" stroke="#64748B" stroke-width="1.8" marker-end="url(#uarr)"/>
+  <line x1="428" y1="182" x2="428" y2="226" stroke="#64748B" stroke-width="1.8" marker-end="url(#uarr)"/>
 </svg>
