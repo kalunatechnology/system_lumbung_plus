@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth/session";
+import { DPOP_KEY_COOKIE, buildDpopAuthHeaders } from "@/lib/auth/dpop";
 import { BACKEND_API_URL } from "@/lib/api/backend";
 
 async function proxyRequest(
@@ -8,7 +9,9 @@ async function proxyRequest(
   context: { params: Promise<{ path: string[] }> }
 ) {
   const { path } = await context.params;
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE)?.value;
+  const serializedKey = cookieStore.get(DPOP_KEY_COOKIE)?.value || null;
 
   if (!token) {
     return NextResponse.json(
@@ -21,7 +24,12 @@ async function proxyRequest(
   const targetUrl = `${BACKEND_API_URL}/api/${path.join("/")}${incomingUrl.search}`;
 
   const headers: Record<string, string> = {
-    Authorization: `Bearer ${token}`,
+    ...buildDpopAuthHeaders({
+      token,
+      serializedKey,
+      method: request.method,
+      url: targetUrl,
+    }),
   };
 
   let body: BodyInit | undefined;

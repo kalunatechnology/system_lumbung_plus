@@ -13,6 +13,7 @@ const env = {
   corsOrigin: process.env.CORS_ORIGIN || '*',
   jwtSecret: jwtSecret || 'dev-secret-change-in-production',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '30d',
+  dpopRequired: process.env.DPOP_REQUIRED === 'true',
   storageDriver: (process.env.STORAGE_DRIVER || 'local').toLowerCase(),
   uploadDir: process.env.UPLOAD_DIR || 'uploads',
   baseUrl: process.env.BASE_URL || 'http://localhost:4000',

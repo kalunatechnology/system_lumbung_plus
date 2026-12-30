@@ -4,6 +4,7 @@ const prisma = require('../../config/prisma');
 const env = require('../../config/env');
 const { AppError } = require('../../utils/errors');
 const { recordAuditLog } = require('../../utils/audit');
+const { verifyDpopProof } = require('../../utils/dpop');
 
 const SCOPE_RANK = { ORG: 4, UNIT_TREE: 3, UNIT: 2, OWN: 1 };
 
@@ -91,22 +92,33 @@ function buildUserContextPayload(user, activeRoleId = null, activeUnitId = null)
   };
 }
 
-function signAuthToken(user, { activeRoleId = null, activeUnitId = null, impersonationSessionId = null } = {}) {
-  return jwt.sign(
-    {
-      userId: user.id,
-      organizationId: user.organizationId,
-      platformRole: user.platformRole,
-      activeRoleId,
-      activeUnitId,
-      impersonationSessionId,
-    },
-    env.jwtSecret,
-    { expiresIn: env.jwtExpiresIn }
-  );
+function signAuthToken(
+  user,
+  { activeRoleId = null, activeUnitId = null, impersonationSessionId = null, dpopJkt = null } = {}
+) {
+  const payload = {
+    userId: user.id,
+    organizationId: user.organizationId,
+    platformRole: user.platformRole,
+    activeRoleId,
+    activeUnitId,
+    impersonationSessionId,
+  };
+  if (dpopJkt) {
+    payload.cnf = { jkt: dpopJkt };
+  }
+  return jwt.sign(payload, env.jwtSecret, { expiresIn: env.jwtExpiresIn });
 }
 
-async function login({ email, password }) {
+async function login({ email, password }, { dpopHeader = null, method = 'POST', urlPath = '/api/auth/login' } = {}) {
+  let dpopJkt = null;
+  if (dpopHeader) {
+    const verified = verifyDpopProof(dpopHeader, { method, urlPath });
+    dpopJkt = verified.jkt;
+  } else if (env.dpopRequired) {
+    throw new AppError('Login wajib menyertakan header DPoP (Token Terikat Perangkat)', 401);
+  }
+
   const user = await prisma.user.findUnique({
     where: { email },
     include: {
@@ -133,7 +145,7 @@ async function login({ email, password }) {
     throw new AppError('Organisasi Anda sedang dinonaktifkan (SUSPENDED)', 403);
   }
 
-  const token = signAuthToken(user);
+  const token = signAuthToken(user, { dpopJkt });
 
   await recordAuditLog({
     organizationId: user.organizationId,
@@ -141,10 +153,13 @@ async function login({ email, password }) {
     action: 'LOGIN',
     entityName: 'users',
     entityId: user.id,
+    metadata: { authScheme: dpopJkt ? 'DPoP' : 'Bearer', dpopBound: Boolean(dpopJkt) },
   });
 
   return {
     token,
+    tokenType: dpopJkt ? 'DPoP' : 'Bearer',
+    dpopBound: Boolean(dpopJkt),
     user: buildUserContextPayload(user),
   };
 }
@@ -166,7 +181,7 @@ async function getProfile(userId, activeRoleId = null, activeUnitId = null) {
   return buildUserContextPayload(user, activeRoleId, activeUnitId);
 }
 
-async function switchContext(userId, { roleId, unitId }) {
+async function switchContext(userId, { roleId, unitId }, { dpopJkt = null } = {}) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
@@ -202,6 +217,7 @@ async function switchContext(userId, { roleId, unitId }) {
   const token = signAuthToken(user, {
     activeRoleId: roleId || null,
     activeUnitId: unitId || null,
+    dpopJkt,
   });
 
   await recordAuditLog({
@@ -215,6 +231,8 @@ async function switchContext(userId, { roleId, unitId }) {
 
   return {
     token,
+    tokenType: dpopJkt ? 'DPoP' : 'Bearer',
+    dpopBound: Boolean(dpopJkt),
     user: buildUserContextPayload(user, roleId || null, unitId || null),
   };
 }
@@ -245,7 +263,10 @@ async function changePassword(userId, { currentPassword, newPassword }) {
   });
 }
 
-async function refreshSession(userId, { activeRoleId = null, activeUnitId = null, impersonationSessionId = null } = {}) {
+async function refreshSession(
+  userId,
+  { activeRoleId = null, activeUnitId = null, impersonationSessionId = null, dpopJkt = null } = {}
+) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
@@ -265,9 +286,11 @@ async function refreshSession(userId, { activeRoleId = null, activeUnitId = null
     throw new AppError('Organisasi Anda sedang dinonaktifkan (SUSPENDED)', 403);
   }
 
-  const token = signAuthToken(user, { activeRoleId, activeUnitId, impersonationSessionId });
+  const token = signAuthToken(user, { activeRoleId, activeUnitId, impersonationSessionId, dpopJkt });
   return {
     token,
+    tokenType: dpopJkt ? 'DPoP' : 'Bearer',
+    dpopBound: Boolean(dpopJkt),
     user: buildUserContextPayload(user, activeRoleId, activeUnitId),
   };
 }

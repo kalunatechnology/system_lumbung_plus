@@ -3,6 +3,7 @@ const env = require('../config/env');
 const prisma = require('../config/prisma');
 const { runWithTenantContext } = require('../config/tenantContext');
 const { AppError } = require('../utils/errors');
+const { verifyDpopProof } = require('../utils/dpop');
 
 const SCOPE_RANK = { ORG: 4, UNIT_TREE: 3, UNIT: 2, OWN: 1 };
 
@@ -24,13 +25,35 @@ function pickWidestScope(scopes) {
  */
 async function authenticate(req, res, next) {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const authHeader = req.headers.authorization || req.headers['x-authorization'];
+    if (!authHeader || (!authHeader.startsWith('Bearer ') && !authHeader.startsWith('DPoP '))) {
       throw new AppError('Token autentikasi tidak ditemukan', 401);
     }
 
-    const token = authHeader.slice(7).trim();
+    const isDpopScheme = authHeader.startsWith('DPoP ');
+    const token = authHeader.slice(isDpopScheme ? 5 : 7).trim();
     const decoded = jwt.verify(token, env.jwtSecret);
+
+    // Enforcement Token Terikat Perangkat (DPoP RFC 9449)
+    const boundJkt = decoded.cnf?.jkt || null;
+    if (boundJkt) {
+      if (!isDpopScheme) {
+        throw new AppError(
+          'Token ini terikat perangkat (DPoP) dan tidak boleh digunakan sebagai Bearer token biasa',
+          401
+        );
+      }
+      verifyDpopProof(req.headers.dpop, {
+        method: req.method,
+        urlPath: req.originalUrl,
+        accessToken: token,
+        expectedJkt: boundJkt,
+      });
+    } else if (isDpopScheme) {
+      throw new AppError('Skema DPoP membutuhkan token yang terikat kunci (cnf.jkt)', 401);
+    } else if (env.dpopRequired) {
+      throw new AppError('Server mewajibkan autentikasi Token Terikat Perangkat (DPoP)', 401);
+    }
 
     let impersonatorId = null;
     let impersonationSessionId = null;
@@ -180,6 +203,8 @@ async function authenticate(req, res, next) {
       effectiveScopeLevel,
       allowedUnitIds: Array.from(allowedUnitSet),
       allowPii,
+      dpopJkt: boundJkt,
+      dpopBound: Boolean(boundJkt),
       impersonatorId,
       impersonationSessionId,
     };

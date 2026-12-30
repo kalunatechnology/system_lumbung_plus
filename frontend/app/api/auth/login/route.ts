@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/auth/session";
+import {
+  DPOP_KEY_COOKIE,
+  createDpopProof,
+  generateSerializedDpopKeyPair,
+} from "@/lib/auth/dpop";
 import { BACKEND_API_URL } from "@/lib/api/backend";
 
 export async function POST(request: Request) {
@@ -24,9 +29,20 @@ export async function POST(request: Request) {
   }
 
   try {
-    const upstream = await fetch(`${BACKEND_API_URL}/api/auth/login`, {
+    const loginUrl = `${BACKEND_API_URL}/api/auth/login`;
+    const serializedDpopKey = generateSerializedDpopKeyPair();
+    const dpopProof = createDpopProof({
+      serializedKey: serializedDpopKey,
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      url: loginUrl,
+    });
+
+    const upstream = await fetch(loginUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(dpopProof ? { DPoP: dpopProof } : {}),
+      },
       body: JSON.stringify({ email, password }),
       signal: AbortSignal.timeout(8000),
     });
@@ -34,7 +50,11 @@ export async function POST(request: Request) {
     const json = (await upstream.json()) as {
       success?: boolean;
       message?: string;
-      data?: { token?: string; user?: { fullName?: string; email?: string } };
+      data?: {
+        token?: string;
+        dpopBound?: boolean;
+        user?: { fullName?: string; email?: string };
+      };
     };
 
     if (!upstream.ok || !json.success || !json.data?.token) {
@@ -46,19 +66,23 @@ export async function POST(request: Request) {
 
     const response = NextResponse.json({
       success: true,
+      dpopBound: Boolean(json.data.dpopBound),
       user: {
         name: json.data.user?.fullName || email,
         email: json.data.user?.email || email,
       },
     });
 
-    response.cookies.set(SESSION_COOKIE, json.data.token, {
+    const cookieOptions = {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: "lax" as const,
       secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: SESSION_MAX_AGE,
-    });
+    };
+
+    response.cookies.set(SESSION_COOKIE, json.data.token, cookieOptions);
+    response.cookies.set(DPOP_KEY_COOKIE, serializedDpopKey, cookieOptions);
 
     return response;
   } catch {
